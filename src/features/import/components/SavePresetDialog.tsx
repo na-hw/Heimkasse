@@ -1,68 +1,45 @@
 "use client";
 
-import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Dialog, FormField, Input } from "@/components/ui";
-import { FormDialogFooter } from "@/features/shared/components/FormDialogFooter";
-import styles from "@/features/shared/components/EntityList.module.css";
+import { z } from "zod";
+import { TextField } from "@/features/shared/form/fields";
+import { FormDialog } from "@/features/shared/form/FormDialog";
+import { useDialogForm } from "@/features/shared/form/useDialogForm";
+import { requiredText } from "@/lib/validation/common";
+
+const MAX_LENGTH = 60;
+const formSchema = z.object({ name: requiredText(MAX_LENGTH) });
 
 interface Props {
   open: boolean;
   /** Name of the currently selected user preset (saving overwrites it). */
   initialName: string;
-  saving: boolean;
   onClose: () => void;
   onSave: (name: string) => Promise<void>;
 }
 
 /** Asks for a name and stores the current mapping as a user preset. */
-export function SavePresetDialog({ open, initialName, saving, onClose, onSave }: Props) {
+export function SavePresetDialog({ open, initialName, onClose, onSave }: Props) {
   const { t } = useTranslation();
-  const formId = useId();
-  const [name, setName] = useState(initialName);
-  const [error, setError] = useState<string | undefined>();
-  const [lastOpen, setLastOpen] = useState(open);
-  if (open !== lastOpen) {
-    setLastOpen(open);
-    if (open) {
-      setName(initialName);
-      setError(undefined);
-    }
-  }
-
+  const form = useDialogForm(formSchema, open || null, () => ({ name: initialName }));
   return (
-    <Dialog
+    <FormDialog
       open={open}
-      onOpenChange={(next) => !next && onClose()}
+      onClose={onClose}
+      form={form}
+      onSubmit={({ name }) => onSave(name)}
       title={t("import.presets.saveTitle")}
       description={t("import.presets.saveDescription")}
-      footer={
-        <FormDialogFooter
-          formId={formId}
-          submitLabel={t("common.save")}
-          loading={saving}
-          onCancel={onClose}
-        />
-      }
+      submitLabel={t("common.save")}
     >
-      <form
-        id={formId}
-        noValidate
-        className={styles.form}
-        onSubmit={(e) => {
-          e.preventDefault();
-          const trimmed = name.trim();
-          if (!trimmed) {
-            setError("validation.required");
-            return;
-          }
-          void onSave(trimmed.slice(0, 60));
-        }}
-      >
-        <FormField label={t("import.presets.name")} required error={error}>
-          <Input autoFocus value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
-        </FormField>
-      </form>
-    </Dialog>
+      <TextField
+        control={form.control}
+        name="name"
+        label={t("import.presets.name")}
+        required
+        autoFocus
+        maxLength={MAX_LENGTH}
+      />
+    </FormDialog>
   );
 }

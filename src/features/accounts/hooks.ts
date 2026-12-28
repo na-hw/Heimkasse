@@ -9,6 +9,7 @@ import { queryKeys } from "@/features/queryKeys";
 import { useDataMutation } from "@/features/shared/useDataMutation";
 import { useMoveItem, useRemoveById } from "@/features/shared/useEntityMutations";
 import { allTransactionsQuery } from "@/features/transactions/queries";
+import { useUiStore } from "@/lib/preferences/uiStore";
 import { computeBalances } from "./balances";
 import type { Account, AccountCreate, AccountUpdate } from "./schemas";
 import { accountUsage } from "./service";
@@ -27,6 +28,13 @@ export function useAccounts() {
     queryFn: () => repos.accounts.list({ orderBy: [{ field: "sort_order" }, { field: "name" }] }),
     select: splitArchived,
   });
+}
+
+/** Preselected account of new entries: the last used one, else the first active one. */
+export function useDefaultAccountId(): string | null {
+  const lastAccountId = useUiStore((s) => s.lastAccountId);
+  const active = useAccounts().data?.active ?? [];
+  return (active.find((a) => a.id === lastAccountId) ?? active[0])?.id ?? null;
 }
 
 /** Current balance per account id. */

@@ -78,18 +78,6 @@
   color: var(--color-text-muted);
 }
 
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.formRow {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: var(--space-4);
-}
-
 .skeletonRow {
   display: flex;
   align-items: center;

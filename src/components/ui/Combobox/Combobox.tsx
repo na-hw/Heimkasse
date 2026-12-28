@@ -3,7 +3,7 @@
 import { Command } from "cmdk";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, type Ref, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
 import { useFormFieldControl } from "../FormField";
@@ -31,6 +31,8 @@ export interface ComboboxProps {
   disabled?: boolean;
   id?: string;
   className?: string;
+  /** The button, e.g. to focus it after a validation error. */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 function groupOptions(options: readonly ComboboxOption[]): Array<[string, ComboboxOption[]]> {
@@ -53,6 +55,7 @@ export function Combobox({
   disabled,
   id,
   className,
+  ref,
 }: ComboboxProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -63,6 +66,7 @@ export function Combobox({
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
       <PopoverPrimitive.Trigger
+        ref={ref}
         role="combobox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}

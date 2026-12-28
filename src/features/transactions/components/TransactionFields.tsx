@@ -1,21 +1,21 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Controller, useFormContext, useWatch } from "react-hook-form";
+import { Controller, useFormContext, useFormState, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import {
-  Combobox,
-  FormField,
-  Input,
-  MoneyInput,
-  RadioGroup,
-  Select,
-  TagInput,
-  Textarea,
-} from "@/components/ui";
+import { RadioGroup, TagInput } from "@/components/ui";
 import type { Account } from "@/features/accounts/schemas";
 import { useAllCategories } from "@/features/categories/hooks";
 import { categoryOptions } from "@/features/categories/options";
+import {
+  ComboboxField,
+  ControlledField,
+  MoneyField,
+  SelectField,
+  TextareaField,
+  TextField,
+} from "@/features/shared/form/fields";
+import { FormRow } from "@/features/shared/form/FormDialog";
 import { useTransactionMeta } from "../hooks";
 import {
   PAYMENT_METHODS,
@@ -25,12 +25,10 @@ import {
   TRANSACTION_TYPES,
   type TransactionType,
 } from "../schemas";
-import styles from "./TransactionForm.module.css";
-
-const NONE = "__none";
+import styles from "./TransactionFields.module.css";
 
 /** Fields shared by transactions and recurring rules (both use the same names). */
-export interface TransactionFieldValues {
+interface TransactionFieldValues {
   type: TransactionType;
   amount_cents: number;
   account_id: string;
@@ -54,23 +52,27 @@ interface TransactionFieldsProps {
 /** Type, amount, accounts, category, payee, note and optional details. */
 export function TransactionFields({ accounts, besideAmount, children }: TransactionFieldsProps) {
   const { t } = useTranslation();
-  const form = useFormContext<TransactionFieldValues>();
-  const { errors } = form.formState;
+  const { control, getValues, setValue } = useFormContext<TransactionFieldValues>();
   const categories = useAllCategories();
   const meta = useTransactionMeta();
-  const type = useWatch({ control: form.control, name: "type" });
-  const accountId = useWatch({ control: form.control, name: "account_id" });
-  const hasDetails = Boolean(
-    form.getValues("payment_method") ||
-    form.getValues("tax_category") ||
-    form.getValues("tags")?.length,
-  );
+  const [type, accountId] = useWatch({ control, name: ["type", "account_id"] });
+  // Start values, not current ones: the section must not close while its fields are being cleared.
+  const { defaultValues: start } = useFormState({ control });
+  const hasDetails = Boolean(start?.payment_method || start?.tax_category || start?.tags?.length);
   const accountOptions = accounts.map((a) => ({ value: a.id, label: a.name }));
+
+  const changeType = (next: TransactionType) => {
+    setValue("type", next);
+    if (next !== "transfer") setValue("transfer_account_id", null);
+    // Keep the category only if it fits the new type.
+    const current = categories.data?.find((c) => c.id === getValues("category_id"));
+    if (next === "transfer" || (current && current.type !== next)) setValue("category_id", null);
+  };
 
   return (
     <>
       <Controller
-        control={form.control}
+        control={control}
         name="type"
         render={({ field }) => (
           <RadioGroup
@@ -78,17 +80,7 @@ export function TransactionFields({ accounts, besideAmount, children }: Transact
             appearance="cards"
             orientation="horizontal"
             value={field.value}
-            onValueChange={(next) => {
-              field.onChange(next);
-              if (next === "transfer") form.setValue("category_id", null);
-              else {
-                form.setValue("transfer_account_id", null);
-                const current = categories.data?.find(
-                  (c) => c.id === form.getValues("category_id"),
-                );
-                if (current && current.type !== next) form.setValue("category_id", null);
-              }
-            }}
+            onValueChange={changeType}
             options={TRANSACTION_TYPES.map((v) => ({
               value: v,
               label: t(`transactions.types.${v}`),
@@ -96,155 +88,89 @@ export function TransactionFields({ accounts, besideAmount, children }: Transact
           />
         )}
       />
-      <div className={styles.row}>
-        <FormField
+      <FormRow>
+        <MoneyField
+          control={control}
+          name="amount_cents"
           label={t("transactions.fields.amount")}
           required
-          error={errors.amount_cents?.message}
-        >
-          <Controller
-            control={form.control}
-            name="amount_cents"
-            render={({ field }) => (
-              <MoneyInput
-                autoFocus
-                value={field.value ?? null}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                ref={field.ref}
-              />
-            )}
-          />
-        </FormField>
+          autoFocus
+        />
         {besideAmount}
-      </div>
-      <div className={styles.row}>
-        <FormField
+      </FormRow>
+      <FormRow>
+        <SelectField
+          control={control}
+          name="account_id"
           label={
             type === "transfer"
               ? t("transactions.fields.fromAccount")
               : t("transactions.fields.account")
           }
           required
-          error={errors.account_id?.message}
-        >
-          <Controller
-            control={form.control}
-            name="account_id"
-            render={({ field }) => (
-              <Select
-                value={field.value || undefined}
-                onValueChange={field.onChange}
-                options={accountOptions}
-              />
-            )}
-          />
-        </FormField>
+          options={accountOptions}
+        />
         {type === "transfer" ? (
-          <FormField
+          <SelectField
+            control={control}
+            name="transfer_account_id"
             label={t("transactions.fields.toAccount")}
             required
-            error={errors.transfer_account_id?.message}
-          >
-            <Controller
-              control={form.control}
-              name="transfer_account_id"
-              render={({ field }) => (
-                <Select
-                  value={field.value ?? undefined}
-                  onValueChange={field.onChange}
-                  options={accountOptions.filter((a) => a.value !== accountId)}
-                />
-              )}
-            />
-          </FormField>
+            options={accountOptions.filter((a) => a.value !== accountId)}
+          />
         ) : (
-          <FormField label={t("transactions.fields.category")} error={errors.category_id?.message}>
-            <Controller
-              control={form.control}
-              name="category_id"
-              render={({ field }) => (
-                <Combobox
-                  value={field.value}
-                  onChange={field.onChange}
-                  placeholder={t("categories.uncategorized")}
-                  options={categoryOptions(t, categories.data ?? [], type)}
-                />
-              )}
-            />
-          </FormField>
+          <ComboboxField
+            control={control}
+            name="category_id"
+            label={t("transactions.fields.category")}
+            placeholder={t("categories.uncategorized")}
+            options={categoryOptions(t, categories.data ?? [], type)}
+          />
         )}
-      </div>
+      </FormRow>
       {children}
-      <FormField label={t("transactions.fields.payee")} error={errors.payee?.message}>
-        <Input
-          list="payee-suggestions"
-          placeholder={t("transactions.fields.payeePlaceholder")}
-          autoComplete="off"
-          {...form.register("payee")}
-        />
-      </FormField>
+      <TextField
+        control={control}
+        name="payee"
+        label={t("transactions.fields.payee")}
+        placeholder={t("transactions.fields.payeePlaceholder")}
+        list="payee-suggestions"
+        autoComplete="off"
+      />
       <datalist id="payee-suggestions">
         {meta.data?.payees.map((p) => (
           <option key={p} value={p} />
         ))}
       </datalist>
-      <FormField label={t("transactions.fields.note")} error={errors.note?.message}>
-        <Textarea rows={2} {...form.register("note")} />
-      </FormField>
+      <TextareaField control={control} name="note" label={t("transactions.fields.note")} rows={2} />
       <details className={styles.details} open={hasDetails || undefined}>
         <summary className={styles.summary}>{t("transactions.fields.more")}</summary>
         <div className={styles.detailsBody}>
-          <div className={styles.row}>
-            <FormField label={t("transactions.fields.paymentMethod")}>
-              <Controller
-                control={form.control}
-                name="payment_method"
-                render={({ field }) => (
-                  <Select
-                    value={field.value ?? NONE}
-                    onValueChange={(v) => field.onChange(v === NONE ? null : v)}
-                    options={[
-                      { value: NONE, label: t("transactions.fields.none") },
-                      ...PAYMENT_METHODS.map((m) => ({
-                        value: m,
-                        label: t(`paymentMethods.${m}`),
-                      })),
-                    ]}
-                  />
-                )}
-              />
-            </FormField>
-            <FormField label={t("transactions.fields.taxCategory")}>
-              <Controller
-                control={form.control}
-                name="tax_category"
-                render={({ field }) => (
-                  <Select
-                    value={field.value ?? NONE}
-                    onValueChange={(v) => field.onChange(v === NONE ? null : v)}
-                    options={[
-                      { value: NONE, label: t("transactions.fields.none") },
-                      ...TAX_CATEGORIES.map((c) => ({ value: c, label: t(`taxCategories.${c}`) })),
-                    ]}
-                  />
-                )}
-              />
-            </FormField>
-          </div>
-          <FormField label={t("transactions.fields.tags")} error={errors.tags?.message}>
-            <Controller
-              control={form.control}
-              name="tags"
-              render={({ field }) => (
-                <TagInput
-                  value={field.value ?? []}
-                  onChange={field.onChange}
-                  suggestions={meta.data?.tags}
-                />
-              )}
+          <FormRow>
+            <SelectField
+              control={control}
+              name="payment_method"
+              label={t("transactions.fields.paymentMethod")}
+              noneLabel={t("transactions.fields.none")}
+              options={PAYMENT_METHODS.map((m) => ({ value: m, label: t(`paymentMethods.${m}`) }))}
             />
-          </FormField>
+            <SelectField
+              control={control}
+              name="tax_category"
+              label={t("transactions.fields.taxCategory")}
+              noneLabel={t("transactions.fields.none")}
+              options={TAX_CATEGORIES.map((c) => ({ value: c, label: t(`taxCategories.${c}`) }))}
+            />
+          </FormRow>
+          <ControlledField control={control} name="tags" label={t("transactions.fields.tags")}>
+            {(field) => (
+              <TagInput
+                value={field.value ?? []}
+                onChange={field.onChange}
+                suggestions={meta.data?.tags}
+              />
+            )}
+          </ControlledField>
         </div>
       </details>
     </>

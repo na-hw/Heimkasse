@@ -22,7 +22,7 @@ export function OverviewScreen() {
   const { t } = useTranslation();
   const format = useFormat();
   const dashboard = useDashboard();
-  const [accountFormOpen, setAccountFormOpen] = useState(false);
+  const [newAccount, setNewAccount] = useState<{ account: null } | null>(null);
   useDocumentTitle(t("nav.home"));
   const { data, period } = dashboard;
 
@@ -47,7 +47,7 @@ export function OverviewScreen() {
               <Button
                 variant="primary"
                 iconStart={<Plus />}
-                onClick={() => setAccountFormOpen(true)}
+                onClick={() => setNewAccount({ account: null })}
               >
                 {t("dashboard.welcome.action")}
               </Button>
@@ -66,8 +66,8 @@ export function OverviewScreen() {
         </div>
       )}
       <AccountFormDialog
-        open={accountFormOpen}
-        onOpenChange={setAccountFormOpen}
+        target={newAccount}
+        onClose={() => setNewAccount(null)}
         nextSortOrder={0}
       />
     </>

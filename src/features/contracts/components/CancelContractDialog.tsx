@@ -1,13 +1,16 @@
 "use client";
 
-import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DatePicker, Dialog, FormField } from "@/components/ui";
-import { FormDialogFooter } from "@/features/shared/components/FormDialogFooter";
-import styles from "@/features/shared/components/EntityList.module.css";
+import { z } from "zod";
+import { DateField } from "@/features/shared/form/fields";
+import { FormDialog } from "@/features/shared/form/FormDialog";
+import { useDialogForm } from "@/features/shared/form/useDialogForm";
 import { todayIso } from "@/lib/utils/dates";
+import { isoDateSchema } from "@/lib/validation/common";
 import { endIfCancelledOn } from "../deadlines";
 import { type ContractView, useContractMutations } from "../hooks";
+
+const formSchema = z.object({ endDate: isoDateSchema });
 
 /** Suggested end date: end of the current term, or the earliest possible end. */
 function suggestedEnd({ info, contract }: ContractView): string {
@@ -24,61 +27,27 @@ interface Props {
 /** Asks for the effective end date when a contract was cancelled. */
 export function CancelContractDialog({ view, onClose }: Props) {
   const { t } = useTranslation();
-  const formId = useId();
   const { cancel } = useContractMutations();
-
+  const form = useDialogForm(formSchema, view, () => ({ endDate: view ? suggestedEnd(view) : "" }));
   return (
-    <Dialog
+    <FormDialog
       open={view !== null}
-      onOpenChange={(open) => !open && onClose()}
+      onClose={onClose}
+      form={form}
+      onSubmit={async ({ endDate }) => {
+        if (view) await cancel.mutateAsync({ contract: view.contract, endDate });
+        onClose();
+      }}
       title={t("contracts.cancelDialog.title")}
       description={t("contracts.cancelDialog.text", { name: view?.contract.name ?? "" })}
-      footer={
-        <FormDialogFooter
-          formId={formId}
-          submitLabel={t("contracts.cancelDialog.confirm")}
-          loading={cancel.isPending}
-          onCancel={onClose}
-        />
-      }
+      submitLabel={t("contracts.cancelDialog.confirm")}
     >
-      {view && (
-        <EndDateForm
-          key={view.contract.id}
-          formId={formId}
-          initial={suggestedEnd(view)}
-          onSubmit={(endDate) =>
-            void cancel.mutateAsync({ contract: view.contract, endDate }).then(onClose)
-          }
-        />
-      )}
-    </Dialog>
-  );
-}
-
-function EndDateForm({
-  formId,
-  initial,
-  onSubmit,
-}: {
-  formId: string;
-  initial: string;
-  onSubmit: (endDate: string) => void;
-}) {
-  const { t } = useTranslation();
-  const [endDate, setEndDate] = useState<string | null>(initial);
-  return (
-    <form
-      id={formId}
-      className={styles.form}
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (endDate) onSubmit(endDate);
-      }}
-    >
-      <FormField label={t("contracts.cancelDialog.endDate")} required>
-        <DatePicker value={endDate} onChange={setEndDate} />
-      </FormField>
-    </form>
+      <DateField
+        control={form.control}
+        name="endDate"
+        label={t("contracts.cancelDialog.endDate")}
+        required
+      />
+    </FormDialog>
   );
 }

@@ -2,7 +2,7 @@
 
 import { Check, ChevronDown } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
 import { useFormFieldControl } from "../FormField";
@@ -25,6 +25,8 @@ export interface SelectProps<T extends string = string> {
   id?: string;
   "aria-label"?: string;
   className?: string;
+  /** The button, e.g. to focus it after a validation error. */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 /** Single-select dropdown for short, fixed option lists. Use Combobox for long/searchable lists. */
@@ -37,6 +39,7 @@ export function Select<T extends string = string>({
   id,
   "aria-label": ariaLabel,
   className,
+  ref,
 }: SelectProps<T>) {
   const { t } = useTranslation();
   const a11y = useFormFieldControl({ id });
@@ -47,6 +50,7 @@ export function Select<T extends string = string>({
       disabled={disabled}
     >
       <SelectPrimitive.Trigger
+        ref={ref}
         className={cn(control.control, styles.trigger, className)}
         aria-label={ariaLabel}
         data-invalid={a11y["aria-invalid"] ? "true" : undefined}

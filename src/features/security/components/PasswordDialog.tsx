@@ -1,119 +1,95 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useId } from "react";
-import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Dialog, FormField, Input } from "@/components/ui";
-import { FormDialogFooter } from "@/features/shared/components/FormDialogFooter";
-import styles from "@/features/shared/components/EntityList.module.css";
+import { TextField } from "@/features/shared/form/fields";
+import { FormDialog } from "@/features/shared/form/FormDialog";
+import { useDialogForm } from "@/features/shared/form/useDialogForm";
 import { validationMessage } from "@/lib/validation/messages";
 import { isWrongPassword, useAppLockMutations } from "../hooks";
-import { type PasswordForm, newPasswordSchema } from "../schemas";
+import { type PasswordForm, newPasswordSchema, removePasswordSchema } from "../schemas";
 
 export type PasswordDialogMode = "set" | "change" | "remove";
 
-const EMPTY: PasswordForm = { current: "", password: "", confirm: "" };
-const WRONG = validationMessage("validation.wrongPassword");
+const TITLES = {
+  set: "security.setPassword",
+  change: "security.changePassword",
+  remove: "security.removeLock",
+} as const;
 
-/** Set, change or remove the app password. Change/remove require the current one. */
-export function PasswordDialog({
-  mode,
-  onClose,
-}: {
+interface Props {
   mode: PasswordDialogMode | null;
   onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  const formId = useId();
-  const { setPassword, changePassword, removeLock } = useAppLockMutations();
-  const form = useForm<PasswordForm>({
-    // Removing only needs the current password; the new-password rules don't apply.
-    resolver: mode === "remove" ? undefined : zodResolver(newPasswordSchema),
-    defaultValues: EMPTY,
-  });
-  useEffect(() => {
-    if (mode) form.reset(EMPTY);
-  }, [mode, form]);
-  const { errors } = form.formState;
-  const pending = setPassword.isPending || changePassword.isPending || removeLock.isPending;
+}
 
-  const submit = form.handleSubmit(async (values) => {
+/** Set, change or remove the app password. Change/remove require the current one. */
+export function PasswordDialog({ mode, onClose }: Props) {
+  const { t } = useTranslation();
+  const { setPassword, changePassword, removeLock } = useAppLockMutations();
+  const form = useDialogForm<PasswordForm>(
+    mode === "remove" ? removePasswordSchema : newPasswordSchema,
+    mode,
+    () => ({ current: "", password: "", confirm: "" }),
+  );
+  const { control } = form;
+
+  const save = async (values: PasswordForm) => {
     try {
       if (mode === "set") await setPassword.mutateAsync(values);
       else if (mode === "change") await changePassword.mutateAsync(values);
-      else if (mode === "remove") {
-        if (!values.current) {
-          form.setError("current", { message: validationMessage("validation.required") });
-          return;
-        }
-        await removeLock.mutateAsync(values);
-      }
+      else await removeLock.mutateAsync(values);
       onClose();
     } catch (error) {
-      if (isWrongPassword(error)) form.setError("current", { message: WRONG });
+      if (isWrongPassword(error)) {
+        const message = validationMessage("validation.wrongPassword");
+        form.setError("current", { message }, { shouldFocus: true });
+      }
     }
-  });
-
-  const title =
-    mode === "set"
-      ? t("security.setPassword")
-      : mode === "change"
-        ? t("security.changePassword")
-        : t("security.removeLock");
+  };
 
   return (
-    <Dialog
+    <FormDialog
       open={mode !== null}
-      onOpenChange={(next) => !next && onClose()}
-      title={title}
-      description={mode === "set" ? t("security.setHint") : undefined}
+      onClose={onClose}
+      form={form}
+      onSubmit={save}
       size="sm"
-      footer={
-        <FormDialogFooter
-          formId={formId}
-          submitLabel={mode === "remove" ? t("security.removeLock") : t("common.save")}
-          loading={pending}
-          onCancel={onClose}
-        />
-      }
+      title={t(TITLES[mode ?? "set"])}
+      description={mode === "set" ? t("security.setHint") : undefined}
+      submitLabel={mode === "remove" ? t("security.removeLock") : t("common.save")}
     >
-      <form id={formId} noValidate onSubmit={(e) => void submit(e)} className={styles.form}>
-        {mode !== "set" && (
-          <FormField label={t("security.fields.current")} required error={errors.current?.message}>
-            <Input
-              type="password"
-              autoComplete="current-password"
-              autoFocus
-              {...form.register("current")}
-            />
-          </FormField>
-        )}
-        {mode !== "remove" && (
-          <>
-            <FormField
-              label={t("security.fields.new")}
-              hint={t("security.fields.newHint")}
-              required
-              error={errors.password?.message}
-            >
-              <Input
-                type="password"
-                autoComplete="new-password"
-                autoFocus={mode === "set"}
-                {...form.register("password")}
-              />
-            </FormField>
-            <FormField
-              label={t("security.fields.confirm")}
-              required
-              error={errors.confirm?.message}
-            >
-              <Input type="password" autoComplete="new-password" {...form.register("confirm")} />
-            </FormField>
-          </>
-        )}
-      </form>
-    </Dialog>
+      {mode !== "set" && (
+        <TextField
+          control={control}
+          name="current"
+          label={t("security.fields.current")}
+          required
+          type="password"
+          autoComplete="current-password"
+          autoFocus
+        />
+      )}
+      {mode !== "remove" && (
+        <>
+          <TextField
+            control={control}
+            name="password"
+            label={t("security.fields.new")}
+            hint={t("security.fields.newHint")}
+            required
+            type="password"
+            autoComplete="new-password"
+            autoFocus={mode === "set"}
+          />
+          <TextField
+            control={control}
+            name="confirm"
+            label={t("security.fields.confirm")}
+            required
+            type="password"
+            autoComplete="new-password"
+          />
+        </>
+      )}
+    </FormDialog>
   );
 }

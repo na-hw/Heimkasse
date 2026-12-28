@@ -2,7 +2,7 @@
 
 import { CalendarDays, X } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
-import { useState } from "react";
+import { type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { cn } from "@/lib/utils/cn";
@@ -24,6 +24,8 @@ export interface DatePickerProps {
   disabled?: boolean;
   id?: string;
   className?: string;
+  /** The button, e.g. to focus it after a validation error. */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 /** Date field with a popover calendar. Stores ISO dates; displays them per locale/calendar. */
@@ -37,6 +39,7 @@ export function DatePicker({
   disabled,
   id,
   className,
+  ref,
 }: DatePickerProps) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -48,6 +51,7 @@ export function DatePicker({
     <div className={cn(styles.wrapper, className)}>
       <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
         <PopoverPrimitive.Trigger
+          ref={ref}
           className={cn(control.control, styles.trigger)}
           disabled={disabled}
           aria-haspopup="dialog"

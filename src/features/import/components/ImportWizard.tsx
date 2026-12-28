@@ -249,7 +249,6 @@ export function ImportWizard() {
         <SavePresetDialog
           open={presetDialog}
           initialName={currentUserPreset?.name ?? ""}
-          saving={savePreset.isPending}
           onClose={() => setPresetDialog(false)}
           onSave={async (name) => {
             const preset = presetFromMapping(

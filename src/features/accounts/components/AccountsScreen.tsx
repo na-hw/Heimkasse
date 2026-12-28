@@ -39,17 +39,13 @@ export function AccountsScreen() {
   const balances = useAccountBalances();
   const mutations = useAccountMutations();
   const usageOf = useAccountUsageCheck();
-  const [editing, setEditing] = useState<Account | null>(null);
-  const [formOpen, setFormOpen] = useState(false);
+  const [target, setTarget] = useState<{ account: Account | null } | null>(null);
   const [archiveCandidate, setArchiveCandidate] = useState<{
     account: Account;
     usage: number;
   } | null>(null);
 
-  const openCreate = () => {
-    setEditing(null);
-    setFormOpen(true);
-  };
+  const openCreate = () => setTarget({ account: null });
 
   const requestDelete = async (account: Account) => {
     const usage = await usageOf(account.id);
@@ -58,7 +54,7 @@ export function AccountsScreen() {
   };
 
   const menu = (account: Account, siblings: Account[], index: number): MenuEntry[] => [
-    entries.edit(() => (setEditing(account), setFormOpen(true))),
+    entries.edit(() => setTarget({ account })),
     ...entries.move(index, siblings.length, (direction) =>
       mutations.move.mutate({ siblings, id: account.id, direction }),
     ),
@@ -154,9 +150,8 @@ export function AccountsScreen() {
       )}
 
       <AccountFormDialog
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        account={editing}
+        target={target}
+        onClose={() => setTarget(null)}
         nextSortOrder={data?.all.length ?? 0}
       />
       <ConfirmDialog

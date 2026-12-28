@@ -20,3 +20,10 @@ export const newPasswordSchema = z
   .refine((v) => v.password === v.confirm, mismatch);
 
 export type PasswordForm = z.infer<typeof newPasswordSchema>;
+
+/** Removing the lock only needs the current password. */
+export const removePasswordSchema = z.object({
+  current: z.string().min(1),
+  password: z.string(),
+  confirm: z.string(),
+});

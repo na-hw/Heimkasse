@@ -1,29 +1,26 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useId, useMemo } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { useMemo } from "react";
+import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
-import {
-  Combobox,
-  DatePicker,
-  Dialog,
-  FormField,
-  Input,
-  MoneyInput,
-  NumberInput,
-  Select,
-  Switch,
-  Textarea,
-} from "@/components/ui";
-import { useAccounts } from "@/features/accounts/hooks";
+import { Switch } from "@/components/ui";
+import { useAccounts, useDefaultAccountId } from "@/features/accounts/hooks";
 import { useAllCategories } from "@/features/categories/hooks";
 import { categoryOptions } from "@/features/categories/options";
-import { FormDialogFooter } from "@/features/shared/components/FormDialogFooter";
 import styles from "@/features/shared/components/EntityList.module.css";
+import {
+  ComboboxField,
+  DateField,
+  MoneyField,
+  NumberField,
+  SelectField,
+  TextareaField,
+  TextField,
+} from "@/features/shared/form/fields";
+import { FormDialog, FormRow } from "@/features/shared/form/FormDialog";
+import { EMPTY_NUMBER, useDialogForm } from "@/features/shared/form/useDialogForm";
 import { useFormat } from "@/lib/i18n/useFormat";
-import { useUiStore } from "@/lib/preferences/uiStore";
 import { todayIso } from "@/lib/utils/dates";
 import { idSchema, isoDateSchema } from "@/lib/validation/common";
 import { validationMessage } from "@/lib/validation/messages";
@@ -57,43 +54,30 @@ interface Props {
 export function ContractFormDialog({ target, onClose }: Props) {
   const { t } = useTranslation();
   const format = useFormat();
-  const formId = useId();
   const categories = useAllCategories();
   const accounts = useAccounts();
-  const lastAccountId = useUiStore((s) => s.lastAccountId);
+  const defaultAccountId = useDefaultAccountId();
   const { create, update } = useContractMutations();
   const contract = target?.contract ?? null;
-  const open = target !== null;
-  const active = accounts.data?.active ?? [];
-  const fallbackAccount = active.find((a) => a.id === lastAccountId)?.id ?? active[0]?.id ?? null;
-
-  const initial = useMemo<ContractForm>(
-    () => ({
-      name: contract?.name ?? "",
-      provider: contract?.provider ?? "",
-      category_id: contract?.category_id ?? null,
-      amount_cents: contract?.amount_cents ?? (null as unknown as number),
-      billing_frequency: contract?.billing_frequency ?? "monthly",
-      start_date: contract?.start_date ?? todayIso(),
-      minimum_term_months: contract?.minimum_term_months ?? 24,
-      notice_period_value: contract?.notice_period_value ?? 1,
-      notice_period_unit: contract?.notice_period_unit ?? "months",
-      auto_renew_months: contract?.auto_renew_months ?? 0,
-      notes: contract?.notes ?? "",
-      create_payment: false,
-      payment_account_id: fallbackAccount,
-      first_payment_date: todayIso(),
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute only when the dialog target changes
-    [target],
-  );
-  const form = useForm<ContractForm>({ resolver: zodResolver(formSchema), defaultValues: initial });
-  useEffect(() => {
-    if (open) form.reset(initial);
-  }, [open, initial, form]);
-  const { errors } = form.formState;
+  const form = useDialogForm<ContractForm>(formSchema, target, () => ({
+    name: contract?.name ?? "",
+    provider: contract?.provider ?? "",
+    category_id: contract?.category_id ?? null,
+    amount_cents: contract?.amount_cents ?? EMPTY_NUMBER,
+    billing_frequency: contract?.billing_frequency ?? "monthly",
+    start_date: contract?.start_date ?? todayIso(),
+    minimum_term_months: contract?.minimum_term_months ?? 24,
+    notice_period_value: contract?.notice_period_value ?? 1,
+    notice_period_unit: contract?.notice_period_unit ?? "months",
+    auto_renew_months: contract?.auto_renew_months ?? 0,
+    notes: contract?.notes ?? "",
+    create_payment: false,
+    payment_account_id: defaultAccountId,
+    first_payment_date: todayIso(),
+  }));
+  const { control } = form;
   const [createPayment, startDate, minTerm, noticeValue, noticeUnit, renew] = useWatch({
-    control: form.control,
+    control,
     name: [
       "create_payment",
       "start_date",
@@ -130,25 +114,19 @@ export function ContractFormDialog({ target, onClose }: Props) {
         });
   }, [startDate, minTerm, noticeValue, noticeUnit, renew, t, format]);
 
-  const submit = form.handleSubmit(async (values) => {
-    const { create_payment, payment_account_id, first_payment_date, ...parsed } = values;
+  const save = async (values: ContractForm) => {
     // Only the edited fields – never reset status, cancellation date or the linked rule.
-    const input = {
-      name: parsed.name,
-      provider: parsed.provider,
-      category_id: parsed.category_id,
-      amount_cents: parsed.amount_cents,
-      billing_frequency: parsed.billing_frequency,
-      start_date: parsed.start_date,
-      minimum_term_months: parsed.minimum_term_months,
-      notice_period_value: parsed.notice_period_value,
-      notice_period_unit: parsed.notice_period_unit,
-      auto_renew_months: parsed.auto_renew_months,
-      notes: parsed.notes,
-    };
-    if (contract) {
-      await update.mutateAsync({ contract, patch: input });
-    } else {
+    const {
+      create_payment,
+      payment_account_id,
+      first_payment_date,
+      status: _s,
+      cancellation_date: _c,
+      recurring_rule_id: _r,
+      ...input
+    } = values;
+    if (contract) await update.mutateAsync({ contract, patch: input });
+    else
       await create.mutateAsync({
         input,
         payment:
@@ -156,221 +134,135 @@ export function ContractFormDialog({ target, onClose }: Props) {
             ? { account_id: payment_account_id, first_payment_date }
             : null,
       });
-    }
     onClose();
-  });
+  };
 
-  const integerField = (
-    name: "minimum_term_months" | "notice_period_value" | "auto_renew_months",
-    unit?: string,
-  ) => (
-    <Controller
-      control={form.control}
-      name={name}
-      render={({ field }) => (
-        <NumberInput
-          value={field.value ?? null}
-          onChange={(v) => field.onChange(v ?? 0)}
-          onBlur={field.onBlur}
-          maxDecimals={0}
-          min={0}
-          unit={unit}
-        />
-      )}
-    />
-  );
+  const months = { emptyValue: 0, maxDecimals: 0, min: 0, unit: t("contracts.units.months") };
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => !next && onClose()}
+    <FormDialog
+      open={target !== null}
+      onClose={onClose}
+      form={form}
+      onSubmit={save}
       title={contract ? t("contracts.edit") : t("contracts.new")}
-      footer={
-        <FormDialogFooter
-          formId={formId}
-          submitLabel={contract ? t("common.saveChanges") : t("common.create")}
-          loading={create.isPending || update.isPending}
-          onCancel={onClose}
-        />
-      }
+      submitLabel={contract ? t("common.saveChanges") : t("common.create")}
     >
-      <form id={formId} noValidate onSubmit={(e) => void submit(e)} className={styles.form}>
-        <div className={styles.formRow}>
-          <FormField label={t("contracts.fields.name")} required error={errors.name?.message}>
-            <Input
-              autoFocus
-              placeholder={t("contracts.fields.namePlaceholder")}
-              {...form.register("name")}
+      <FormRow>
+        <TextField
+          control={control}
+          name="name"
+          label={t("contracts.fields.name")}
+          placeholder={t("contracts.fields.namePlaceholder")}
+          required
+          autoFocus
+        />
+        <TextField
+          control={control}
+          name="provider"
+          label={t("contracts.fields.provider")}
+          placeholder={t("contracts.fields.providerPlaceholder")}
+        />
+      </FormRow>
+      <FormRow>
+        <MoneyField
+          control={control}
+          name="amount_cents"
+          label={t("contracts.fields.amount")}
+          required
+        />
+        <SelectField
+          control={control}
+          name="billing_frequency"
+          label={t("contracts.fields.frequency")}
+          required
+          options={BILLING_FREQUENCIES.map((f) => ({
+            value: f,
+            label: t(`contracts.frequencies.${f}`),
+          }))}
+        />
+      </FormRow>
+      <ComboboxField
+        control={control}
+        name="category_id"
+        label={t("contracts.fields.category")}
+        placeholder={t("categories.uncategorized")}
+        options={categoryOptions(t, categories.data ?? [], "expense")}
+      />
+      <FormRow>
+        <DateField
+          control={control}
+          name="start_date"
+          label={t("contracts.fields.startDate")}
+          required
+        />
+        <NumberField
+          control={control}
+          name="minimum_term_months"
+          label={t("contracts.fields.minimumTerm")}
+          hint={t("contracts.fields.minimumTermHint")}
+          {...months}
+        />
+      </FormRow>
+      <FormRow>
+        <NumberField
+          control={control}
+          name="notice_period_value"
+          label={t("contracts.fields.noticeValue")}
+          {...months}
+          unit={undefined}
+        />
+        <SelectField
+          control={control}
+          name="notice_period_unit"
+          label={t("contracts.fields.noticeUnit")}
+          options={NOTICE_UNITS.map((u) => ({ value: u, label: t(`contracts.units.${u}`) }))}
+        />
+        <NumberField
+          control={control}
+          name="auto_renew_months"
+          label={t("contracts.fields.autoRenew")}
+          hint={t("contracts.fields.autoRenewHint")}
+          {...months}
+        />
+      </FormRow>
+      {preview && (
+        <p className={styles.meta} aria-live="polite">
+          <strong>{t("contracts.deadline.preview")}:</strong> {preview}
+        </p>
+      )}
+      {!contract && (
+        <Controller
+          control={control}
+          name="create_payment"
+          render={({ field }) => (
+            <Switch
+              label={t("contracts.fields.createPayment")}
+              description={t("contracts.fields.createPaymentHint")}
+              checked={field.value}
+              onCheckedChange={field.onChange}
             />
-          </FormField>
-          <FormField label={t("contracts.fields.provider")} error={errors.provider?.message}>
-            <Input
-              placeholder={t("contracts.fields.providerPlaceholder")}
-              {...form.register("provider")}
-            />
-          </FormField>
-        </div>
-        <div className={styles.formRow}>
-          <FormField
-            label={t("contracts.fields.amount")}
+          )}
+        />
+      )}
+      {!contract && createPayment && (
+        <FormRow>
+          <SelectField
+            control={control}
+            name="payment_account_id"
+            label={t("contracts.fields.account")}
             required
-            error={errors.amount_cents?.message}
-          >
-            <Controller
-              control={form.control}
-              name="amount_cents"
-              render={({ field }) => (
-                <MoneyInput
-                  value={field.value ?? null}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                />
-              )}
-            />
-          </FormField>
-          <FormField label={t("contracts.fields.frequency")} required>
-            <Controller
-              control={form.control}
-              name="billing_frequency"
-              render={({ field }) => (
-                <Select
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  options={BILLING_FREQUENCIES.map((f) => ({
-                    value: f,
-                    label: t(`contracts.frequencies.${f}`),
-                  }))}
-                />
-              )}
-            />
-          </FormField>
-        </div>
-        <FormField label={t("contracts.fields.category")}>
-          <Controller
-            control={form.control}
-            name="category_id"
-            render={({ field }) => (
-              <Combobox
-                value={field.value ?? null}
-                onChange={field.onChange}
-                placeholder={t("categories.uncategorized")}
-                options={categoryOptions(t, categories.data ?? [], "expense")}
-              />
-            )}
+            options={(accounts.data?.active ?? []).map((a) => ({ value: a.id, label: a.name }))}
           />
-        </FormField>
-        <div className={styles.formRow}>
-          <FormField
-            label={t("contracts.fields.startDate")}
+          <DateField
+            control={control}
+            name="first_payment_date"
+            label={t("contracts.fields.firstPayment")}
             required
-            error={errors.start_date?.message}
-          >
-            <Controller
-              control={form.control}
-              name="start_date"
-              render={({ field }) => (
-                <DatePicker value={field.value} onChange={(v) => field.onChange(v ?? "")} />
-              )}
-            />
-          </FormField>
-          <FormField
-            label={t("contracts.fields.minimumTerm")}
-            hint={t("contracts.fields.minimumTermHint")}
-            error={errors.minimum_term_months?.message}
-          >
-            {integerField("minimum_term_months", t("contracts.units.months"))}
-          </FormField>
-        </div>
-        <div className={styles.formRow}>
-          <FormField
-            label={t("contracts.fields.noticeValue")}
-            error={errors.notice_period_value?.message}
-          >
-            {integerField("notice_period_value")}
-          </FormField>
-          <FormField label={t("contracts.fields.noticeUnit")}>
-            <Controller
-              control={form.control}
-              name="notice_period_unit"
-              render={({ field }) => (
-                <Select
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  options={NOTICE_UNITS.map((u) => ({
-                    value: u,
-                    label: t(`contracts.units.${u}`),
-                  }))}
-                />
-              )}
-            />
-          </FormField>
-          <FormField
-            label={t("contracts.fields.autoRenew")}
-            hint={t("contracts.fields.autoRenewHint")}
-            error={errors.auto_renew_months?.message}
-          >
-            {integerField("auto_renew_months", t("contracts.units.months"))}
-          </FormField>
-        </div>
-        {preview && (
-          <p className={styles.meta} aria-live="polite">
-            <strong>{t("contracts.deadline.preview")}:</strong> {preview}
-          </p>
-        )}
-        {!contract && (
-          <>
-            <Controller
-              control={form.control}
-              name="create_payment"
-              render={({ field }) => (
-                <Switch
-                  label={t("contracts.fields.createPayment")}
-                  description={t("contracts.fields.createPaymentHint")}
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-              )}
-            />
-            {createPayment && (
-              <div className={styles.formRow}>
-                <FormField
-                  label={t("contracts.fields.account")}
-                  required
-                  error={errors.payment_account_id?.message}
-                >
-                  <Controller
-                    control={form.control}
-                    name="payment_account_id"
-                    render={({ field }) => (
-                      <Select
-                        value={field.value ?? undefined}
-                        onValueChange={field.onChange}
-                        options={active.map((a) => ({ value: a.id, label: a.name }))}
-                      />
-                    )}
-                  />
-                </FormField>
-                <FormField
-                  label={t("contracts.fields.firstPayment")}
-                  required
-                  error={errors.first_payment_date?.message}
-                >
-                  <Controller
-                    control={form.control}
-                    name="first_payment_date"
-                    render={({ field }) => (
-                      <DatePicker value={field.value} onChange={field.onChange} />
-                    )}
-                  />
-                </FormField>
-              </div>
-            )}
-          </>
-        )}
-        <FormField label={t("contracts.fields.notes")} error={errors.notes?.message}>
-          <Textarea rows={3} {...form.register("notes")} />
-        </FormField>
-      </form>
-    </Dialog>
+          />
+        </FormRow>
+      )}
+      <TextareaField control={control} name="notes" label={t("contracts.fields.notes")} />
+    </FormDialog>
   );
 }
