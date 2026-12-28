@@ -37,26 +37,38 @@ export function createRule(repos: Repositories, input: Omit<RecurringRuleCreate,
 const SCHEDULE_FIELDS = ["frequency", "interval", "start_date", "end_date"] as const;
 
 /**
- * Updates a rule. Changes apply to future occurrences only; if the schedule
- * changes, the next date is recalculated from today (no retroactive bookings).
+ * Write operation for a rule edit. Changes apply to future occurrences only;
+ * if the schedule changes, the next date is recalculated from today (no
+ * retroactive bookings).
  */
-export function updateRule(
+export function prepareRuleUpdate(
+  repos: Repositories,
+  rule: RecurringRule,
+  patch: RecurringRuleUpdate,
+  today: string,
+): WriteOp {
+  const merged = { ...rule, ...patch } as RecurringRule;
+  const scheduleChanged = SCHEDULE_FIELDS.some(
+    (f) => patch[f] !== undefined && patch[f] !== rule[f],
+  );
+  if (!scheduleChanged) return repos.recurringRules.prepareUpdate(rule.id, patch);
+  const from = rule.next_run_date > today ? rule.next_run_date : today;
+  const next = firstOnOrAfter(merged, from < merged.start_date ? merged.start_date : from);
+  return repos.recurringRules.prepareUpdate(rule.id, {
+    ...patch,
+    next_run_date: next ?? addDaysIso(merged.end_date ?? from, 1),
+  });
+}
+
+/** Updates a rule and returns its new state. */
+export async function updateRule(
   repos: Repositories,
   rule: RecurringRule,
   patch: RecurringRuleUpdate,
   today: string,
 ) {
-  const merged = { ...rule, ...patch } as RecurringRule;
-  const scheduleChanged = SCHEDULE_FIELDS.some(
-    (f) => patch[f] !== undefined && patch[f] !== rule[f],
-  );
-  if (!scheduleChanged) return repos.recurringRules.update(rule.id, patch);
-  const from = rule.next_run_date > today ? rule.next_run_date : today;
-  const next = firstOnOrAfter(merged, from < merged.start_date ? merged.start_date : from);
-  return repos.recurringRules.update(rule.id, {
-    ...patch,
-    next_run_date: next ?? addDaysIso(merged.end_date ?? from, 1),
-  });
+  await repos.storage.write([prepareRuleUpdate(repos, rule, patch, today)]);
+  return repos.recurringRules.getOrThrow(rule.id);
 }
 
 /** Write operations that book the given dates and advance the rule. */

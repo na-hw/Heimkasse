@@ -1,5 +1,5 @@
 import type { Repositories } from "@/features/repositories";
-import { updateRule } from "@/features/recurring/service";
+import { prepareRuleUpdate } from "@/features/recurring/service";
 import type { WriteOp } from "@/lib/db/types";
 import type { Contract, ContractCreate, ContractUpdate } from "./schemas";
 
@@ -36,9 +36,12 @@ export async function createContract(
   return contract.entity;
 }
 
+const linkedRule = (repos: Repositories, contract: Contract) =>
+  contract.recurring_rule_id ? repos.recurringRules.get(contract.recurring_rule_id) : null;
+
 /**
  * Updates a contract. Amount, billing frequency and category changes are
- * passed on to the linked recurring rule (future occurrences only).
+ * passed on to the linked recurring rule (future occurrences only), atomically.
  */
 export async function updateContract(
   repos: Repositories,
@@ -46,17 +49,16 @@ export async function updateContract(
   patch: ContractUpdate,
   today: string,
 ): Promise<void> {
-  await repos.contracts.update(contract.id, patch);
-  const rule = contract.recurring_rule_id
-    ? await repos.recurringRules.get(contract.recurring_rule_id)
-    : null;
-  if (!rule) return;
+  const ops = [repos.contracts.prepareUpdate(contract.id, patch)];
   const rulePatch = {
     ...(patch.amount_cents !== undefined && { amount_cents: patch.amount_cents }),
     ...(patch.billing_frequency !== undefined && { frequency: patch.billing_frequency }),
     ...(patch.category_id !== undefined && { category_id: patch.category_id }),
   };
-  if (Object.keys(rulePatch).length > 0) await updateRule(repos, rule, rulePatch, today);
+  const rule = await linkedRule(repos, contract);
+  if (rule && Object.keys(rulePatch).length > 0)
+    ops.push(prepareRuleUpdate(repos, rule, rulePatch, today));
+  await repos.storage.write(ops);
 }
 
 async function linkedRuleOps(
@@ -64,9 +66,7 @@ async function linkedRuleOps(
   contract: Contract,
   endDate: string | null,
 ): Promise<WriteOp[]> {
-  const rule = contract.recurring_rule_id
-    ? await repos.recurringRules.get(contract.recurring_rule_id)
-    : null;
+  const rule = await linkedRule(repos, contract);
   return rule ? [repos.recurringRules.prepareUpdate(rule.id, { end_date: endDate })] : [];
 }
 
