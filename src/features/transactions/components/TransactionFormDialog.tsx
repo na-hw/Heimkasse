@@ -59,16 +59,18 @@ function initialValues(
 function TransactionForm({
   formId,
   accounts,
+  mutations: { create, update },
   onDone,
 }: {
   formId: string;
   accounts: Account[];
+  /** Owned by the dialog, whose footer shows the pending state (blocks double submits). */
+  mutations: Pick<ReturnType<typeof useTransactionMutations>, "create" | "update">;
   onDone: () => void;
 }) {
   const { t } = useTranslation();
   const { mode, transaction, defaults } = useTransactionEditor();
   const lastAccountId = useUiStore((s) => s.lastAccountId);
-  const { create, update } = useTransactionMutations();
   const fallbackAccount = accounts.find((a) => a.id === lastAccountId)?.id ?? accounts[0]?.id ?? "";
   const form = useForm<TransactionCreate>({
     resolver: zodResolver(transactionCreateSchema),
@@ -129,7 +131,7 @@ export function TransactionFormDialog() {
   const formId = useId();
   const { open, mode, close } = useTransactionEditor();
   const accounts = useAccounts();
-  const { create, update } = useTransactionMutations();
+  const mutations = useTransactionMutations();
   const all = accounts.data?.all ?? [];
   const hasAccounts = (accounts.data?.active.length ?? 0) > 0;
   const title = {
@@ -148,7 +150,7 @@ export function TransactionFormDialog() {
           <FormDialogFooter
             formId={formId}
             submitLabel={mode === "edit" ? t("common.saveChanges") : t("common.save")}
-            loading={create.isPending || update.isPending}
+            loading={mutations.create.isPending || mutations.update.isPending}
             onCancel={close}
           />
         ) : undefined
@@ -167,7 +169,9 @@ export function TransactionFormDialog() {
           }
         />
       ) : (
-        accounts.data && <TransactionForm formId={formId} accounts={all} onDone={close} />
+        accounts.data && (
+          <TransactionForm formId={formId} accounts={all} mutations={mutations} onDone={close} />
+        )
       )}
     </Dialog>
   );
