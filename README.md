@@ -81,7 +81,7 @@ requests.
 | UI            | React 19, Next.js 16 (App Router, static export), CSS Modules with design tokens, Radix UI, lucide-react, cmdk |
 | State & data  | TanStack Query, TanStack Table and Virtual, Zustand                                                            |
 | Forms         | React Hook Form + Zod 4 (schemas shared with the repositories)                                                 |
-| i18n          | i18next with typed keys, `Intl` formatters, date-fns + date-fns-jalali                                         |
+| i18n          | i18next with typed keys, `Intl` formatters, date-fns                                                           |
 | Charts        | Recharts (lazy-loaded, with table fallback)                                                                    |
 | Desktop       | Tauri 2 (Rust): SQL (SQLite), dialog, fs, notification and persisted-scope plugins                             |
 | Browser store | IndexedDB via Dexie                                                                                            |
@@ -216,7 +216,7 @@ rows in the trash. Dates are `YYYY-MM-DD`.
 ```
 src/
   app/                  Routes only (thin pages + error boundary per route), static export
-  features/<feature>/   schemas.ts, repository.ts, service.ts, pure logic (+ tests), hooks.ts, components/
+  features/<feature>/   schemas.ts, service.ts, pure logic (+ tests), hooks.ts, components/
   components/ui/        Design-system components (Radix + CSS Modules)
   components/layout/    App shell, sidebar, bottom nav, command palette (navigation.ts = single nav source)
   components/providers/ Query client, storage gate, preference effects

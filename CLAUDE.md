@@ -103,11 +103,17 @@ Update this table when a phase is finished.
 ## Architecture (where things live)
 
 - `src/app/` routes only (thin pages + `error.tsx` per route). Static export, `trailingSlash: true`, no dynamic routes.
-- `src/features/<feature>/`: `schemas.ts` (Zod, shared by forms + repository), `repository.ts`, `service.ts` (multi-entity
+- `src/features/<feature>/`: `schemas.ts` (Zod, shared by forms + repository), `service.ts` (multi-entity
   operations, atomic via `storage.write(ops)`), pure logic modules with tests, `hooks.ts` (TanStack Query),
   `components/`.
-- `src/features/repositories.ts` composition root; `src/features/queryKeys.ts` + `invalidateData()`;
+- `src/features/repositories.ts` composition root: one `createRepository(table, schemas, deps)` line per entity (only
+  settings has its own `repository.ts`); `src/features/queryKeys.ts` + `invalidateData()`;
   `src/features/shared/useDataMutation.ts` (optimistic update + error toast + invalidate).
+- Shared building blocks, use them instead of repeating the pattern: `features/shared/useEntityMutations.ts` (delete with
+  undo, move up/down), `shared/components/` (`QueryError`, `ListSkeletonCard`, `RowMenu` + `useMenuEntries`),
+  `shared/form/` (`useDialogForm`, `FormDialog`, `FormRow`, bound fields in `fields.tsx`; a failed submit focuses the
+  first invalid field), `transactions/queries.ts` (one cached table read for all derived views).
+- Numbers passed to `t()` are formatted for the locale automatically (`lib/i18n/i18n.ts`); pass the raw number.
 - `src/lib/db/`: `StorageAdapter` interface, SQLite + IndexedDB adapters, declarative migrations (schema is derived from
   migrations – **never edit a released migration, append a new one**), `BaseRepository` (CRUD, softDelete, restore, purge,
   `prepare*` ops for atomic batches).
