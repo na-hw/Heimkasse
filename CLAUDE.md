@@ -65,6 +65,9 @@ Update this table when a phase is finished.
   prepayment = actual / 12 rounded up to whole euros. Meters and settlements share `/utilities/` (tabs).
 - Tax report: expenses with a tax category count, income with a tax category (refunds) reduces; calendar year.
 - Savings goals: withdrawals are negative contributions; projection from the last 3 months' net average.
+- Restoring from the trash (`features/trash/service.ts`) also restores the trashed account/category an entry needs, refuses
+  a second budget per category / settlement per year, and does not backfill a rule's occurrences from its time in the trash.
+- Editing a contract passes only actually changed values to its linked rule (the rule may have been adjusted on its own).
 - Trash covers contracts, meters, settlements and goals; purging meters/goals also purges readings/contributions.
   Readings and contributions themselves are deleted with an undo toast only (no trash tab).
 
