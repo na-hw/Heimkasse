@@ -36,6 +36,10 @@
 }
 
 @media (max-width: 639px) {
+  /* Without its visible text the label must not take up a gap next to the icon. */
+  .iconOnlySmall > span {
+    display: contents;
+  }
   .hideSmall {
     position: absolute;
     inline-size: 1px;

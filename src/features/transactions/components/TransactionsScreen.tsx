@@ -205,7 +205,11 @@ export function TransactionsScreen() {
         <Sheet
           title={t("transactions.filters.title")}
           trigger={
-            <Button iconStart={<SlidersHorizontal />} aria-label={t("transactions.filters.open")}>
+            <Button
+              className={styles.iconOnlySmall}
+              iconStart={<SlidersHorizontal />}
+              aria-label={t("transactions.filters.open")}
+            >
               <span className={styles.hideSmall}>{t("transactions.filters.title")}</span>
               {activeFilters > 0 && (
                 <Badge tone="primary">
@@ -233,6 +237,7 @@ export function TransactionsScreen() {
           />
         </div>
         <Button
+          className={styles.iconOnlySmall}
           variant={selectMode ? "primary" : "secondary"}
           iconStart={<ListChecks />}
           aria-pressed={selectMode}

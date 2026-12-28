@@ -129,6 +129,7 @@
   }
   .title {
     grid-area: title;
+    justify-self: start;
   }
   .meta {
     grid-area: meta;
