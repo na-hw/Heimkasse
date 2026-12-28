@@ -71,7 +71,9 @@
 .title {
   /* User text ("Telekom GmbH" in the Persian UI) gets its own direction, so it is cut at its end. */
   unicode-bidi: plaintext;
-  text-align: match-parent;
+  /* Shrinks to the text, so the box stays next to the icon whatever its direction is. */
+  align-self: flex-start;
+  max-inline-size: 100%;
   font-weight: var(--font-weight-semibold);
   overflow: hidden;
   text-overflow: ellipsis;

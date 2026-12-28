@@ -32,7 +32,8 @@ export function StatCard({ label, value, icon, trend, hint, loading, className }
   const { t } = useTranslation();
   const format = useFormat();
   const direction =
-    !trend || Math.abs(trend.ratio) < 0.005 ? "flat" : trend.ratio > 0 ? "up" : "down";
+    // Flat = shown as 0 % (the change is rounded to one decimal place).
+    !trend || Math.abs(trend.ratio) < 0.0005 ? "flat" : trend.ratio > 0 ? "up" : "down";
   const quality =
     direction === "flat" || !trend ? "neutral" : direction === trend.goodWhen ? "good" : "bad";
   const TrendIcon = direction === "up" ? TrendingUp : direction === "down" ? TrendingDown : Minus;

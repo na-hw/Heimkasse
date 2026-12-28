@@ -233,7 +233,7 @@ export function ImportWizard() {
         <EmptyState
           icon={<CircleCheck />}
           title={t("import.doneTitle")}
-          description={t("import.done", { count: imported, formatted: fmt.number(imported) })}
+          description={t("import.done", { count: imported })}
           action={
             <div className={styles.actions}>
               <Button onClick={reset}>{t("import.again")}</Button>

@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import { Badge, Button, Card, FormField, Select, Skeleton } from "@/components/ui";
 import styles from "@/features/backup/components/DataCards.module.css";
 import { QueryError } from "@/features/shared/components/QueryError";
-import { useFormat } from "@/lib/i18n/useFormat";
 import { useAppLock, useAppLockMutations } from "../hooks";
 import { AUTO_LOCK_MINUTES } from "../lock";
 import { useLockStore } from "../store";
@@ -15,7 +14,6 @@ import { type PasswordDialogMode, PasswordDialog } from "./PasswordDialog";
 /** App lock settings: password, auto-lock and "lock now". */
 export function SecurityCard() {
   const { t } = useTranslation();
-  const format = useFormat();
   const lock = useAppLock();
   const { setAutoLock } = useAppLockMutations();
   const lockNow = useLockStore((s) => s.lock);
@@ -46,9 +44,7 @@ export function SecurityCard() {
               options={AUTO_LOCK_MINUTES.map((m) => ({
                 value: String(m),
                 label:
-                  m === 0
-                    ? t("security.autoLockOff")
-                    : t("security.autoLockMinutes", { count: m, formatted: format.number(m) }),
+                  m === 0 ? t("security.autoLockOff") : t("security.autoLockMinutes", { count: m }),
               }))}
             />
           </FormField>

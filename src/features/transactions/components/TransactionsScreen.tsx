@@ -128,9 +128,19 @@ export function TransactionsScreen() {
                 hasAccounts ? t("transactions.empty.text") : t("transactions.needAccount.text")
               }
               action={
-                <Button variant="primary" iconStart={<Plus />} onClick={() => editor.openCreate()}>
-                  {hasAccounts ? t("transactions.add") : t("transactions.needAccount.action")}
-                </Button>
+                hasAccounts ? (
+                  <Button
+                    variant="primary"
+                    iconStart={<Plus />}
+                    onClick={() => editor.openCreate()}
+                  >
+                    {t("transactions.add")}
+                  </Button>
+                ) : (
+                  <Button asChild variant="primary">
+                    <Link href="/accounts/">{t("transactions.needAccount.action")}</Link>
+                  </Button>
+                )
               }
             />
           )}

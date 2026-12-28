@@ -45,7 +45,9 @@ export function Button({
   if (asChild) {
     return (
       <Slot.Root className={classes} {...props}>
-        {children}
+        {iconStart}
+        <Slot.Slottable>{children}</Slot.Slottable>
+        {iconEnd}
       </Slot.Root>
     );
   }

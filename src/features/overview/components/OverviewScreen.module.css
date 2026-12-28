@@ -36,8 +36,12 @@
   gap: var(--space-3);
 }
 
+.cardContent,
 .cardBody {
   padding: 0 var(--space-4) var(--space-4);
+}
+
+.cardBody {
   color: var(--color-text-muted);
 }
 

@@ -164,7 +164,6 @@ export function ReviewStep({
         >
           {t("import.review.import", {
             count: summary.selected,
-            formatted: fmt.number(summary.selected),
           })}
         </Button>
       </div>

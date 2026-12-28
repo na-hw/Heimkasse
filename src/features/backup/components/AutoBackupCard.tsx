@@ -64,7 +64,7 @@ export function AutoBackupCard() {
                 onValueChange={(v) => update.mutate({ keep: Number(v) })}
                 options={KEEP_OPTIONS.map((n) => ({
                   value: String(n),
-                  label: t("backup.auto.keepOption", { count: n, formatted: format.number(n) }),
+                  label: t("backup.auto.keepOption", { count: n }),
                 }))}
               />
             </FormField>

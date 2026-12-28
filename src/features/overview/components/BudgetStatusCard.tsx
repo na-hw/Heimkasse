@@ -23,6 +23,7 @@ export function BudgetStatusCard() {
     <Card
       title={t("dashboard.budgets.title")}
       description={t("dashboard.budgets.description")}
+      padding="none"
       actions={
         data && data.length > 0 ? (
           <Button asChild variant="ghost" size="sm">
@@ -31,26 +32,28 @@ export function BudgetStatusCard() {
         ) : undefined
       }
     >
-      {statuses.isError ? (
-        <QueryError query={statuses} />
-      ) : !data ? (
-        <Skeleton height="6rem" />
-      ) : data.length === 0 ? (
-        <div className={styles.emptyInline}>
-          <p className={styles.muted}>{t("dashboard.budgets.empty")}</p>
-          <Button asChild>
-            <Link href="/budgets/">{t("dashboard.budgets.create")}</Link>
-          </Button>
-        </div>
-      ) : (
-        <ul role="list" className={styles.stack}>
-          {data.slice(0, MAX_ITEMS).map((status) => (
-            <li key={status.budget.id}>
-              <BudgetProgress status={status} name={categories.name(status.budget.category_id)} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className={styles.cardContent}>
+        {statuses.isError ? (
+          <QueryError query={statuses} />
+        ) : !data ? (
+          <Skeleton height="6rem" />
+        ) : data.length === 0 ? (
+          <div className={styles.emptyInline}>
+            <p className={styles.muted}>{t("dashboard.budgets.empty")}</p>
+            <Button asChild>
+              <Link href="/budgets/">{t("dashboard.budgets.create")}</Link>
+            </Button>
+          </div>
+        ) : (
+          <ul role="list" className={styles.stack}>
+            {data.slice(0, MAX_ITEMS).map((status) => (
+              <li key={status.budget.id}>
+                <BudgetProgress status={status} name={categories.name(status.budget.category_id)} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </Card>
   );
 }

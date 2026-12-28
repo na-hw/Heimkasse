@@ -182,7 +182,7 @@ export function MappingStep({
 
       <section aria-labelledby="import-preview" className={styles.section}>
         <h2 id="import-preview" className={styles.sectionTitle}>
-          {t("import.mapping.preview", { count: dataRows, formatted: fmt.number(dataRows) })}
+          {t("import.mapping.preview", { count: dataRows })}
         </h2>
         <div className={styles.tableWrap}>
           <table className={styles.table}>
