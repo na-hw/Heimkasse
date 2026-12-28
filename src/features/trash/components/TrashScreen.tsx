@@ -13,12 +13,12 @@ import { QueryError } from "@/features/shared/components/QueryError";
 import { signedCents } from "@/features/transactions/amount";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { useDocumentTitle } from "@/lib/utils/useDocumentTitle";
-import { TRASH_KINDS, type TrashKind, useTrash, useTrashMutations } from "../hooks";
+import { TRASH_KINDS, type TrashData, type TrashKind, useTrash, useTrashMutations } from "../hooks";
 
 interface TrashEntry {
   id: string;
   name: string;
-  detail?: string;
+  detail: string;
   deletedAt: string;
 }
 
@@ -33,84 +33,37 @@ export function TrashScreen() {
   const [kind, setKind] = useState<TrashKind>("transactions");
   const [confirm, setConfirm] = useState<{ kind: TrashKind; entries: TrashEntry[] } | null>(null);
 
-  const entriesFor = (k: TrashKind): TrashEntry[] => {
-    const data = trash.data;
-    if (!data) return [];
-    const allCategories = [...(categories.data ?? []), ...data.categories];
-    const catName = (id: string | null) => {
-      const c = id ? allCategories.find((x) => x.id === id) : undefined;
-      return c ? categoryDisplayName(t, c) : "";
-    };
-    switch (k) {
-      case "transactions":
-        return data.transactions.map((tx) => ({
-          id: tx.id,
-          name: tx.payee || catName(tx.category_id) || t(`transactions.types.${tx.type}`),
-          detail: `${format.date(tx.date, "medium")} · ${format.money(signedCents(tx))}`,
-          deletedAt: tx.deleted_at ?? "",
-        }));
-      case "accounts":
-        return data.accounts.map((a) => ({
-          id: a.id,
-          name: a.name,
-          detail: t(`accountTypes.${a.type}`),
-          deletedAt: a.deleted_at ?? "",
-        }));
-      case "categories":
-        return data.categories.map((c) => ({
-          id: c.id,
-          name: categoryDisplayName(t, c),
-          detail: t(`categoryTypes.${c.type}`),
-          deletedAt: c.deleted_at ?? "",
-        }));
-      case "recurring":
-        return data.recurring.map((r) => ({
-          id: r.id,
-          name: ruleTitle(
-            t,
-            r,
-            allCategories.find((c) => c.id === r.category_id),
-          ),
-          detail: format.money(signedCents(r)),
-          deletedAt: r.deleted_at ?? "",
-        }));
-      case "budgets":
-        return data.budgets.map((b) => ({
-          id: b.id,
-          name: catName(b.category_id),
-          detail: format.money(b.amount_cents),
-          deletedAt: b.deleted_at ?? "",
-        }));
-      case "contracts":
-        return data.contracts.map((c) => ({
-          id: c.id,
-          name: c.name,
-          detail: [c.provider, format.money(c.amount_cents)].filter(Boolean).join(" · "),
-          deletedAt: c.deleted_at ?? "",
-        }));
-      case "meters":
-        return data.meters.map((m) => ({
-          id: m.id,
-          name: m.name,
-          detail: t(`meters.types.${m.type}`),
-          deletedAt: m.deleted_at ?? "",
-        }));
-      case "settlements":
-        return data.settlements.map((s) => ({
-          id: s.id,
-          name: format.date(`${s.year}-01-01`, "year"),
-          detail: format.money(s.actual_cost_cents),
-          deletedAt: s.deleted_at ?? "",
-        }));
-      case "goals":
-        return data.goals.map((g) => ({
-          id: g.id,
-          name: g.name,
-          detail: format.money(g.target_cents),
-          deletedAt: g.deleted_at ?? "",
-        }));
-    }
+  const allCategories = [...(categories.data ?? []), ...(trash.data?.categories ?? [])];
+  const categoryOf = (id: string | null) => allCategories.find((c) => c.id === id);
+  const categoryName = (id: string | null) => {
+    const category = categoryOf(id);
+    return category ? categoryDisplayName(t, category) : "";
   };
+
+  /** Name and detail line per entity type. */
+  const describe: { [K in TrashKind]: (item: TrashData[K][number]) => [string, string] } = {
+    transactions: (tx) => [
+      tx.payee || categoryName(tx.category_id) || t(`transactions.types.${tx.type}`),
+      `${format.date(tx.date, "medium")} · ${format.money(signedCents(tx))}`,
+    ],
+    accounts: (a) => [a.name, t(`accountTypes.${a.type}`)],
+    categories: (c) => [categoryDisplayName(t, c), t(`categoryTypes.${c.type}`)],
+    recurring: (r) => [ruleTitle(t, r, categoryOf(r.category_id)), format.money(signedCents(r))],
+    budgets: (b) => [categoryName(b.category_id), format.money(b.amount_cents)],
+    contracts: (c) => [
+      c.name,
+      [c.provider, format.money(c.amount_cents)].filter(Boolean).join(" · "),
+    ],
+    meters: (m) => [m.name, t(`meters.types.${m.type}`)],
+    settlements: (s) => [format.date(`${s.year}-01-01`, "year"), format.money(s.actual_cost_cents)],
+    goals: (g) => [g.name, format.money(g.target_cents)],
+  };
+
+  const entriesFor = <K extends TrashKind>(k: K): TrashEntry[] =>
+    (trash.data?.[k] ?? []).map((item: TrashData[K][number]) => {
+      const [name, detail] = describe[k](item);
+      return { id: item.id, name, detail, deletedAt: item.deleted_at ?? "" };
+    });
 
   const panel = (k: TrashKind) => {
     const entries = entriesFor(k);
@@ -143,12 +96,7 @@ export function TrashScreen() {
                 <div className={styles.main}>
                   <span className={styles.title}>{entry.name}</span>
                   <span className={styles.meta}>
-                    {[
-                      entry.detail,
-                      t("trash.deletedAt", { date: format.dateTime(entry.deletedAt) }),
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    {`${entry.detail} · ${t("trash.deletedAt", { date: format.dateTime(entry.deletedAt) })}`}
                   </span>
                 </div>
                 <div className={styles.end}>
@@ -175,7 +123,6 @@ export function TrashScreen() {
     );
   };
 
-  const counts = (k: TrashKind) => entriesFor(k).length;
   const single = confirm?.entries.length === 1 ? confirm.entries[0] : undefined;
 
   return (
@@ -192,7 +139,7 @@ export function TrashScreen() {
           onValueChange={setKind}
           items={TRASH_KINDS.map((k) => ({
             value: k,
-            label: `${t(`trash.tabs.${k}`)} (${format.number(counts(k))})`,
+            label: `${t(`trash.tabs.${k}`)} (${format.number(trash.data[k].length)})`,
             content: panel(k),
           }))}
         />

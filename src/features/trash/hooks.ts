@@ -13,31 +13,24 @@ import { queryKeys } from "@/features/queryKeys";
 import type { Repositories } from "@/features/repositories";
 import { useDataMutation } from "@/features/shared/useDataMutation";
 
-export const TRASH_KINDS = [
-  "transactions",
-  "accounts",
-  "categories",
-  "recurring",
-  "budgets",
-  "contracts",
-  "meters",
-  "settlements",
-  "goals",
-] as const;
-export type TrashKind = (typeof TRASH_KINDS)[number];
+/** Repository of each trash tab. */
+const SOURCES = {
+  transactions: (r: Repositories) => r.transactions,
+  accounts: (r: Repositories) => r.accounts,
+  categories: (r: Repositories) => r.categories,
+  recurring: (r: Repositories) => r.recurringRules,
+  budgets: (r: Repositories) => r.budgets,
+  contracts: (r: Repositories) => r.contracts,
+  meters: (r: Repositories) => r.meters,
+  settlements: (r: Repositories) => r.utilitySettlements,
+  goals: (r: Repositories) => r.savingsGoals,
+};
+export type TrashKind = keyof typeof SOURCES;
+export const TRASH_KINDS = Object.keys(SOURCES) as TrashKind[];
 
-const repoFor = (repos: Repositories, kind: TrashKind) =>
-  ({
-    transactions: repos.transactions,
-    accounts: repos.accounts,
-    categories: repos.categories,
-    recurring: repos.recurringRules,
-    budgets: repos.budgets,
-    contracts: repos.contracts,
-    meters: repos.meters,
-    settlements: repos.utilitySettlements,
-    goals: repos.savingsGoals,
-  })[kind];
+export type TrashData = {
+  [K in TrashKind]: Awaited<ReturnType<ReturnType<(typeof SOURCES)[K]>["list"]>>;
+};
 
 /** All soft-deleted entities, newest deletions first. */
 export function useTrash() {
@@ -45,42 +38,16 @@ export function useTrash() {
   return useQuery({
     queryKey: queryKeys.trash,
     queryFn: async () => {
-      const opts = {
-        deleted: "only" as const,
-        orderBy: [{ field: "deleted_at", direction: "desc" as const }],
-      };
-      const [
-        transactions,
-        accounts,
-        categories,
-        recurring,
-        budgets,
-        contracts,
-        meters,
-        settlements,
-        goals,
-      ] = await Promise.all([
-        repos.transactions.list(opts),
-        repos.accounts.list(opts),
-        repos.categories.list(opts),
-        repos.recurringRules.list(opts),
-        repos.budgets.list(opts),
-        repos.contracts.list(opts),
-        repos.meters.list(opts),
-        repos.utilitySettlements.list(opts),
-        repos.savingsGoals.list(opts),
-      ]);
-      return {
-        transactions,
-        accounts,
-        categories,
-        recurring,
-        budgets,
-        contracts,
-        meters,
-        settlements,
-        goals,
-      };
+      const lists = await Promise.all(
+        TRASH_KINDS.map(async (kind) => [
+          kind,
+          await SOURCES[kind](repos).list({
+            deleted: "only",
+            orderBy: [{ field: "deleted_at", direction: "desc" }],
+          }),
+        ]),
+      );
+      return Object.fromEntries(lists) as TrashData;
     },
   });
 }
@@ -92,14 +59,14 @@ async function purge(repos: Repositories, kind: TrashKind, ids: readonly string[
   else if (kind === "goals") await purgeGoals(repos, ids);
   else if (kind === "transactions") await purgeWithAttachments(repos, "transaction", ids);
   else if (kind === "contracts") await purgeWithAttachments(repos, "contract", ids);
-  else await repoFor(repos, kind).purge(ids);
+  else await SOURCES[kind](repos).purge(ids);
 }
 
 export function useTrashMutations() {
   const { t } = useTranslation();
   const restore = useDataMutation({
     mutationFn: (repos, { kind, ids }: { kind: TrashKind; ids: string[] }) =>
-      repoFor(repos, kind).restore(ids),
+      SOURCES[kind](repos).restore(ids),
     onSuccess: () => toast.success(t("trash.restored")),
   });
   const remove = useDataMutation({
