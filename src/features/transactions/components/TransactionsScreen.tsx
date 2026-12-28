@@ -17,7 +17,6 @@ import {
   Button,
   Card,
   EmptyState,
-  ErrorState,
   Input,
   Kbd,
   PageHeader,
@@ -32,8 +31,8 @@ import {
 } from "@/features/attachments/components/AttachmentsDialog";
 import { useAttachmentCounts } from "@/features/attachments/hooks";
 import { useAllCategories } from "@/features/categories/hooks";
-import { ListSkeleton } from "@/features/shared/components/ListSkeleton";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
+import { ListSkeletonCard } from "@/features/shared/components/ListSkeleton";
+import { QueryError } from "@/features/shared/components/QueryError";
 import { shortcutLabel } from "@/lib/utils/useHotkey";
 import { useDocumentTitle } from "@/lib/utils/useDocumentTitle";
 import { useTransactionEditor } from "../editorStore";
@@ -53,7 +52,6 @@ const SORTS: TransactionSort[] = ["dateDesc", "dateAsc", "amountDesc", "amountAs
 /** Searchable, filterable, virtualized transaction list with bulk actions. */
 export function TransactionsScreen() {
   const { t } = useTranslation();
-  const errorMessage = useErrorMessage();
   useDocumentTitle(t("transactions.title"));
   const { filters, sort, setFilter, setSort, reset } = useTransactionFilters();
   const list = useTransactionList(filters, sort);
@@ -97,16 +95,9 @@ export function TransactionsScreen() {
   const isFiltered = activeFilters > 0 || filters.search.trim() !== "";
 
   const content = () => {
-    if (list.isError)
-      return (
-        <ErrorState description={errorMessage(list.error)} onRetry={() => void list.refetch()} />
-      );
+    if (list.isError) return <QueryError query={list} />;
     if (!list.data || !accounts.data || !categories.data) {
-      return (
-        <Card padding="none">
-          <ListSkeleton rows={6} />
-        </Card>
-      );
+      return <ListSkeletonCard rows={6} />;
     }
     if (transactions.length === 0) {
       return (

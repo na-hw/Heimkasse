@@ -1,16 +1,6 @@
 "use client";
 
-import {
-  Archive,
-  ArchiveRestore,
-  ChevronDown,
-  CircleCheck,
-  Minus,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { ChevronDown, CircleCheck, Minus, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -19,11 +9,11 @@ import {
   Button,
   Card,
   CategoryIcon,
-  DropdownMenu,
   IconButton,
   ProgressBar,
 } from "@/components/ui";
 import list from "@/features/shared/components/EntityList.module.css";
+import { MENU_SEPARATOR, RowMenu, useMenuEntries } from "@/features/shared/components/RowMenu";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { cn } from "@/lib/utils/cn";
 import { type GoalView, useGoalMutations } from "../hooks";
@@ -39,6 +29,7 @@ interface Props {
 /** One savings goal: progress, projection, deposit/withdraw and history. */
 export function GoalCard({ view, onEdit, onContribute }: Props) {
   const { t } = useTranslation();
+  const entries = useMenuEntries();
   const format = useFormat();
   const { setArchived, remove, removeContribution } = useGoalMutations();
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -63,36 +54,15 @@ export function GoalCard({ view, onEdit, onContribute }: Props) {
             <span className={list.meta}>{format.date(goal.target_date, "medium")}</span>
           )}
         </div>
-        <DropdownMenu
-          trigger={
-            <IconButton
-              label={t("common.actionsFor", { name: goal.name })}
-              icon={<MoreHorizontal />}
-            />
-          }
+        <RowMenu
+          name={goal.name}
           items={[
-            { id: "edit", label: t("common.edit"), icon: <Pencil />, onSelect: () => onEdit(goal) },
-            goal.archived
-              ? {
-                  id: "unarchive",
-                  label: t("common.unarchive"),
-                  icon: <ArchiveRestore />,
-                  onSelect: () => setArchived.mutate({ id: goal.id, archived: false }),
-                }
-              : {
-                  id: "archive",
-                  label: t("common.archive"),
-                  icon: <Archive />,
-                  onSelect: () => setArchived.mutate({ id: goal.id, archived: true }),
-                },
-            { type: "separator", id: "sep" },
-            {
-              id: "delete",
-              label: t("common.delete"),
-              icon: <Trash2 />,
-              tone: "danger",
-              onSelect: () => remove.mutate(goal.id),
-            },
+            entries.edit(() => onEdit(goal)),
+            entries.archive(goal.archived, (archived) =>
+              setArchived.mutate({ id: goal.id, archived }),
+            ),
+            MENU_SEPARATOR,
+            entries.remove(() => remove.mutate(goal.id)),
           ]}
         />
       </div>

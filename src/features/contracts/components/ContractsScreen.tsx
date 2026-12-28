@@ -6,11 +6,8 @@ import {
   FileText,
   Link2,
   Paperclip,
-  MoreHorizontal,
-  Pencil,
   Plus,
   RotateCcw,
-  Trash2,
   Wallet,
 } from "lucide-react";
 import { useState } from "react";
@@ -20,10 +17,7 @@ import {
   Button,
   Card,
   CategoryIcon,
-  DropdownMenu,
   EmptyState,
-  ErrorState,
-  IconButton,
   type MenuEntry,
   PageHeader,
   StatCard,
@@ -34,9 +28,10 @@ import {
 } from "@/features/attachments/components/AttachmentsDialog";
 import { useAttachmentCounts } from "@/features/attachments/hooks";
 import { useCategoryLookup } from "@/features/categories/hooks";
-import { ListSkeleton } from "@/features/shared/components/ListSkeleton";
 import styles from "@/features/shared/components/EntityList.module.css";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
+import { ListSkeletonCard } from "@/features/shared/components/ListSkeleton";
+import { QueryError } from "@/features/shared/components/QueryError";
+import { MENU_SEPARATOR, RowMenu, useMenuEntries } from "@/features/shared/components/RowMenu";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { useDocumentTitle } from "@/lib/utils/useDocumentTitle";
 import { monthlyCents } from "../deadlines";
@@ -50,8 +45,8 @@ import screen from "./ContractsScreen.module.css";
 /** Contracts with next cancellation deadline, monthly costs and cancel/reactivate. */
 export function ContractsScreen() {
   const { t } = useTranslation();
+  const entries = useMenuEntries();
   const format = useFormat();
-  const errorMessage = useErrorMessage();
   useDocumentTitle(t("contracts.title"));
   const contracts = useContracts();
   const categories = useCategoryLookup();
@@ -69,12 +64,7 @@ export function ContractsScreen() {
   );
 
   const menu = (view: ContractView): MenuEntry[] => [
-    {
-      id: "edit",
-      label: t("common.edit"),
-      icon: <Pencil />,
-      onSelect: () => setTarget({ contract: view.contract }),
-    },
+    entries.edit(() => setTarget({ contract: view.contract })),
     view.contract.status === "active"
       ? {
           id: "cancel",
@@ -99,14 +89,8 @@ export function ContractsScreen() {
           title: view.contract.name,
         }),
     },
-    { type: "separator", id: "sep" },
-    {
-      id: "delete",
-      label: t("common.delete"),
-      icon: <Trash2 />,
-      tone: "danger",
-      onSelect: () => mutations.remove.mutate(view.contract.id),
-    },
+    MENU_SEPARATOR,
+    entries.remove(() => mutations.remove.mutate(view.contract.id)),
   ];
 
   const renderList = (views: ContractView[]) => (
@@ -157,15 +141,7 @@ export function ContractsScreen() {
                   {t(`contracts.frequencies.${contract.billing_frequency}`)}
                 </span>
               </div>
-              <DropdownMenu
-                trigger={
-                  <IconButton
-                    label={t("common.actionsFor", { name: contract.name })}
-                    icon={<MoreHorizontal />}
-                  />
-                }
-                items={menu(view)}
-              />
+              <RowMenu name={contract.name} items={menu(view)} />
             </div>
           </li>
         );
@@ -187,14 +163,9 @@ export function ContractsScreen() {
         actions={addButton}
       />
       {contracts.isError ? (
-        <ErrorState
-          description={errorMessage(contracts.error)}
-          onRetry={() => void contracts.refetch()}
-        />
+        <QueryError query={contracts} />
       ) : !data ? (
-        <Card padding="none">
-          <ListSkeleton />
-        </Card>
+        <ListSkeletonCard />
       ) : data.all.length === 0 ? (
         <Card>
           <EmptyState

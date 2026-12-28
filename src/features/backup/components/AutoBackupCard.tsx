@@ -2,8 +2,8 @@
 
 import { FolderOpen, HardDriveDownload } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button, Card, ErrorState, FormField, Select, Skeleton, Switch } from "@/components/ui";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
+import { Button, Card, FormField, Select, Skeleton, Switch } from "@/components/ui";
+import { QueryError } from "@/features/shared/components/QueryError";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { AUTO_BACKUP_FREQUENCIES } from "../autoBackup";
 import { useAutoBackup, useIsDesktop } from "../hooks";
@@ -15,7 +15,6 @@ const KEEP_OPTIONS = [3, 5, 10, 20, 30] as const;
 export function AutoBackupCard() {
   const { t } = useTranslation();
   const format = useFormat();
-  const errorMessage = useErrorMessage();
   const desktop = useIsDesktop();
   const { config, update, chooseFolder, runNow } = useAutoBackup();
   const data = config.data;
@@ -25,10 +24,7 @@ export function AutoBackupCard() {
       {desktop === false ? (
         <p className={styles.hint}>{t("backup.auto.desktopOnly")}</p>
       ) : config.isError ? (
-        <ErrorState
-          description={errorMessage(config.error)}
-          onRetry={() => void config.refetch()}
-        />
+        <QueryError query={config} />
       ) : !data ? (
         <Skeleton height="6rem" />
       ) : (

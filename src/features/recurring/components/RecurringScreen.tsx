@@ -1,16 +1,6 @@
 "use client";
 
-import {
-  CalendarClock,
-  MoreHorizontal,
-  Pause,
-  Pencil,
-  Play,
-  Plus,
-  Repeat,
-  SkipForward,
-  Trash2,
-} from "lucide-react";
+import { CalendarClock, Pause, Play, Plus, Repeat, SkipForward } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -19,19 +9,18 @@ import {
   Button,
   Card,
   CategoryIcon,
-  DropdownMenu,
   EmptyState,
-  ErrorState,
   IconButton,
   PageHeader,
 } from "@/components/ui";
 import { useAccounts } from "@/features/accounts/hooks";
 import { useAllCategories } from "@/features/categories/hooks";
 import type { Category } from "@/features/categories/schemas";
-import { ListSkeleton } from "@/features/shared/components/ListSkeleton";
 import styles from "@/features/shared/components/EntityList.module.css";
+import { ListSkeletonCard } from "@/features/shared/components/ListSkeleton";
+import { QueryError } from "@/features/shared/components/QueryError";
+import { MENU_SEPARATOR, RowMenu, useMenuEntries } from "@/features/shared/components/RowMenu";
 import { signedCents } from "@/features/transactions/amount";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { todayIso } from "@/lib/utils/dates";
 import { useDocumentTitle } from "@/lib/utils/useDocumentTitle";
@@ -45,8 +34,8 @@ import { RecurringFormDialog } from "./RecurringFormDialog";
 /** Recurring rules plus the next 30 days of occurrences. */
 export function RecurringScreen() {
   const { t } = useTranslation();
+  const entries = useMenuEntries();
   const format = useFormat();
-  const errorMessage = useErrorMessage();
   useDocumentTitle(t("recurring.title"));
   const rules = useRecurringRules();
   const categories = useAllCategories();
@@ -86,7 +75,7 @@ export function RecurringScreen() {
     return (
       <>
         <PageHeader title={t("recurring.title")} description={t("recurring.description")} />
-        <ErrorState description={errorMessage(rules.error)} onRetry={() => void rules.refetch()} />
+        <QueryError query={rules} />
       </>
     );
   }
@@ -99,9 +88,7 @@ export function RecurringScreen() {
         actions={addButton}
       />
       {!rules.data ? (
-        <Card padding="none">
-          <ListSkeleton />
-        </Card>
+        <ListSkeletonCard />
       ) : rules.data.length === 0 ? (
         <Card>
           <EmptyState
@@ -205,20 +192,10 @@ export function RecurringScreen() {
                         cents={signedCents(rule)}
                         variant={rule.type === "transfer" ? "neutral" : "signed"}
                       />
-                      <DropdownMenu
-                        trigger={
-                          <IconButton
-                            label={t("common.actionsFor", { name: title })}
-                            icon={<MoreHorizontal />}
-                          />
-                        }
+                      <RowMenu
+                        name={title}
                         items={[
-                          {
-                            id: "edit",
-                            label: t("common.edit"),
-                            icon: <Pencil />,
-                            onSelect: () => setTarget({ rule }),
-                          },
+                          entries.edit(() => setTarget({ rule })),
                           rule.paused
                             ? {
                                 id: "resume",
@@ -240,14 +217,8 @@ export function RecurringScreen() {
                             disabled: status !== "active",
                             onSelect: () => mutations.skip.mutate(rule),
                           },
-                          { type: "separator", id: "sep" },
-                          {
-                            id: "delete",
-                            label: t("common.delete"),
-                            icon: <Trash2 />,
-                            tone: "danger",
-                            onSelect: () => mutations.remove.mutate(rule.id),
-                          },
+                          MENU_SEPARATOR,
+                          entries.remove(() => mutations.remove.mutate(rule.id)),
                         ]}
                       />
                     </div>

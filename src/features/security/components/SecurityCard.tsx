@@ -3,9 +3,9 @@
 import { KeyRound, Lock, LockOpen, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Badge, Button, Card, ErrorState, FormField, Select, Skeleton } from "@/components/ui";
+import { Badge, Button, Card, FormField, Select, Skeleton } from "@/components/ui";
 import styles from "@/features/backup/components/DataCards.module.css";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
+import { QueryError } from "@/features/shared/components/QueryError";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { useAppLock, useAppLockMutations } from "../hooks";
 import { AUTO_LOCK_MINUTES } from "../lock";
@@ -16,7 +16,6 @@ import { type PasswordDialogMode, PasswordDialog } from "./PasswordDialog";
 export function SecurityCard() {
   const { t } = useTranslation();
   const format = useFormat();
-  const errorMessage = useErrorMessage();
   const lock = useAppLock();
   const { setAutoLock } = useAppLockMutations();
   const lockNow = useLockStore((s) => s.lock);
@@ -35,7 +34,7 @@ export function SecurityCard() {
       }
     >
       {lock.isError ? (
-        <ErrorState description={errorMessage(lock.error)} onRetry={() => void lock.refetch()} />
+        <QueryError query={lock} />
       ) : lock.isPending ? (
         <Skeleton height="3rem" />
       ) : lock.data ? (

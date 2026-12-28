@@ -3,23 +3,15 @@
 import { ChevronDown, Plus, Receipt } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Amount,
-  Button,
-  Card,
-  EmptyState,
-  ErrorState,
-  PageHeader,
-  StatCard,
-} from "@/components/ui";
+import { Amount, Button, Card, EmptyState, PageHeader, StatCard } from "@/components/ui";
 import { ExportMenu } from "@/features/shared/components/ExportMenu";
-import { ListSkeleton } from "@/features/shared/components/ListSkeleton";
 import { PeriodNavigator } from "@/features/shared/components/PeriodNavigator";
 import list from "@/features/shared/components/EntityList.module.css";
+import { ListSkeletonCard } from "@/features/shared/components/ListSkeleton";
+import { QueryError } from "@/features/shared/components/QueryError";
 import { useExport } from "@/features/shared/useExport";
 import { useTransactionEditor } from "@/features/transactions/editorStore";
 import { useAllTransactions } from "@/features/transactions/hooks";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { cn } from "@/lib/utils/cn";
 import { todayIso } from "@/lib/utils/dates";
@@ -32,7 +24,6 @@ import styles from "./TaxScreen.module.css";
 export function TaxScreen() {
   const { t, i18n } = useTranslation();
   const format = useFormat();
-  const errorMessage = useErrorMessage();
   useDocumentTitle(t("tax.title"));
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(currentYear);
@@ -94,14 +85,9 @@ export function TaxScreen() {
           onCurrent={() => setYear(currentYear)}
         />
         {transactions.isError ? (
-          <ErrorState
-            description={errorMessage(transactions.error)}
-            onRetry={() => void transactions.refetch()}
-          />
+          <QueryError query={transactions} />
         ) : !report ? (
-          <Card padding="none">
-            <ListSkeleton />
-          </Card>
+          <ListSkeletonCard />
         ) : report.categories.length === 0 ? (
           <Card>
             <EmptyState

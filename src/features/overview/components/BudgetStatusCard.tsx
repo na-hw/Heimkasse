@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { Button, Card, ErrorState, Skeleton } from "@/components/ui";
+import { Button, Card, Skeleton } from "@/components/ui";
 import { BudgetProgress } from "@/features/budgets/components/BudgetProgress";
 import { useBudgetStatuses, useCurrentBudgetPeriod } from "@/features/budgets/hooks";
 import { useCategoryLookup } from "@/features/categories/hooks";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
+import { QueryError } from "@/features/shared/components/QueryError";
 import styles from "./OverviewScreen.module.css";
 
 const MAX_ITEMS = 5;
@@ -14,7 +14,6 @@ const MAX_ITEMS = 5;
 /** The most critical budgets of the current period. */
 export function BudgetStatusCard() {
   const { t } = useTranslation();
-  const errorMessage = useErrorMessage();
   const period = useCurrentBudgetPeriod();
   const statuses = useBudgetStatuses(period);
   const categories = useCategoryLookup();
@@ -33,10 +32,7 @@ export function BudgetStatusCard() {
       }
     >
       {statuses.isError ? (
-        <ErrorState
-          description={errorMessage(statuses.error)}
-          onRetry={() => void statuses.refetch()}
-        />
+        <QueryError query={statuses} />
       ) : !data ? (
         <Skeleton height="6rem" />
       ) : data.length === 0 ? (

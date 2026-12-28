@@ -1,12 +1,13 @@
 "use client";
 
-import { Copy, MoreHorizontal, Paperclip, Pencil, Repeat, Trash2 } from "lucide-react";
+import { Copy, Paperclip, Repeat } from "lucide-react";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { Amount, Badge, CategoryIcon, Checkbox, DropdownMenu, IconButton } from "@/components/ui";
+import { Amount, Badge, CategoryIcon, Checkbox } from "@/components/ui";
 import type { Account } from "@/features/accounts/schemas";
 import { categoryDisplayName } from "@/features/categories/displayName";
 import type { Category } from "@/features/categories/schemas";
+import { MENU_SEPARATOR, RowMenu, useMenuEntries } from "@/features/shared/components/RowMenu";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { cn } from "@/lib/utils/cn";
 import { signedCents } from "../amount";
@@ -45,6 +46,7 @@ export const TransactionRow = memo(function TransactionRow({
   onAttachments,
 }: TransactionRowProps) {
   const { t } = useTranslation();
+  const entries = useMenuEntries();
   const format = useFormat();
   const categoryName = category ? categoryDisplayName(t, category) : "";
   const isTransfer = tx.type === "transfer";
@@ -119,16 +121,11 @@ export const TransactionRow = memo(function TransactionRow({
         </span>
       </button>
       {!selectMode && (
-        <DropdownMenu
-          trigger={
-            <IconButton
-              label={t("common.actionsFor", { name: title })}
-              icon={<MoreHorizontal />}
-              showTooltip={false}
-            />
-          }
+        <RowMenu
+          name={title}
+          showTooltip={false}
           items={[
-            { id: "edit", label: t("common.edit"), icon: <Pencil />, onSelect: () => onEdit(tx) },
+            entries.edit(() => onEdit(tx)),
             {
               id: "dup",
               label: t("common.duplicate"),
@@ -141,14 +138,8 @@ export const TransactionRow = memo(function TransactionRow({
               icon: <Paperclip />,
               onSelect: () => onAttachments(tx, title),
             },
-            { type: "separator", id: "sep" },
-            {
-              id: "del",
-              label: t("common.delete"),
-              icon: <Trash2 />,
-              tone: "danger",
-              onSelect: () => onDelete(tx),
-            },
+            MENU_SEPARATOR,
+            entries.remove(() => onDelete(tx)),
           ]}
         />
       )}

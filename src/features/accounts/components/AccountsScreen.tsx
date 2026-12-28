@@ -1,17 +1,6 @@
 "use client";
 
-import {
-  Archive,
-  ArchiveRestore,
-  ArrowDown,
-  ArrowUp,
-  Landmark,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Trash2,
-  Wallet,
-} from "lucide-react";
+import { Landmark, Plus, Wallet } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -21,17 +10,15 @@ import {
   Card,
   CategoryIcon,
   ConfirmDialog,
-  DropdownMenu,
   EmptyState,
-  ErrorState,
-  IconButton,
   type MenuEntry,
   PageHeader,
   StatCard,
 } from "@/components/ui";
-import { ListSkeleton } from "@/features/shared/components/ListSkeleton";
 import styles from "@/features/shared/components/EntityList.module.css";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
+import { ListSkeletonCard } from "@/features/shared/components/ListSkeleton";
+import { QueryError } from "@/features/shared/components/QueryError";
+import { MENU_SEPARATOR, RowMenu, useMenuEntries } from "@/features/shared/components/RowMenu";
 import { useDocumentTitle } from "@/lib/utils/useDocumentTitle";
 import { totalBalance } from "../balances";
 import {
@@ -46,7 +33,7 @@ import { AccountFormDialog } from "./AccountFormDialog";
 /** Accounts with balances; create, edit, reorder, archive and delete. */
 export function AccountsScreen() {
   const { t } = useTranslation();
-  const errorMessage = useErrorMessage();
+  const entries = useMenuEntries();
   useDocumentTitle(t("accounts.title"));
   const accounts = useAccounts();
   const balances = useAccountBalances();
@@ -71,47 +58,15 @@ export function AccountsScreen() {
   };
 
   const menu = (account: Account, siblings: Account[], index: number): MenuEntry[] => [
-    {
-      id: "edit",
-      label: t("common.edit"),
-      icon: <Pencil />,
-      onSelect: () => (setEditing(account), setFormOpen(true)),
-    },
-    {
-      id: "up",
-      label: t("common.moveUp"),
-      icon: <ArrowUp />,
-      disabled: index === 0,
-      onSelect: () => mutations.move.mutate({ siblings, id: account.id, direction: "up" }),
-    },
-    {
-      id: "down",
-      label: t("common.moveDown"),
-      icon: <ArrowDown />,
-      disabled: index === siblings.length - 1,
-      onSelect: () => mutations.move.mutate({ siblings, id: account.id, direction: "down" }),
-    },
-    { type: "separator", id: "sep" },
-    account.archived
-      ? {
-          id: "unarchive",
-          label: t("common.unarchive"),
-          icon: <ArchiveRestore />,
-          onSelect: () => mutations.setArchived.mutate({ id: account.id, archived: false }),
-        }
-      : {
-          id: "archive",
-          label: t("common.archive"),
-          icon: <Archive />,
-          onSelect: () => mutations.setArchived.mutate({ id: account.id, archived: true }),
-        },
-    {
-      id: "delete",
-      label: t("common.delete"),
-      icon: <Trash2 />,
-      tone: "danger",
-      onSelect: () => void requestDelete(account),
-    },
+    entries.edit(() => (setEditing(account), setFormOpen(true))),
+    ...entries.move(index, siblings.length, (direction) =>
+      mutations.move.mutate({ siblings, id: account.id, direction }),
+    ),
+    MENU_SEPARATOR,
+    entries.archive(account.archived, (archived) =>
+      mutations.setArchived.mutate({ id: account.id, archived }),
+    ),
+    entries.remove(() => void requestDelete(account)),
   ];
 
   const renderList = (list: Account[]) => (
@@ -131,15 +86,7 @@ export function AccountsScreen() {
               cents={balances?.get(account.id) ?? account.initial_balance_cents}
               variant="neutral"
             />
-            <DropdownMenu
-              trigger={
-                <IconButton
-                  label={t("common.actionsFor", { name: account.name })}
-                  icon={<MoreHorizontal />}
-                />
-              }
-              items={menu(account, list, index)}
-            />
+            <RowMenu name={account.name} items={menu(account, list, index)} />
           </div>
         </li>
       ))}
@@ -159,14 +106,9 @@ export function AccountsScreen() {
         }
       />
       {accounts.isError ? (
-        <ErrorState
-          description={errorMessage(accounts.error)}
-          onRetry={() => void accounts.refetch()}
-        />
+        <QueryError query={accounts} />
       ) : !data ? (
-        <Card padding="none">
-          <ListSkeleton />
-        </Card>
+        <ListSkeletonCard />
       ) : data.all.length === 0 ? (
         <Card>
           <EmptyState

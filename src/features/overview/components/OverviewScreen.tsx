@@ -3,9 +3,9 @@
 import { Landmark, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Card, EmptyState, ErrorState, PageHeader } from "@/components/ui";
+import { Button, Card, EmptyState, PageHeader } from "@/components/ui";
 import { AccountFormDialog } from "@/features/accounts/components/AccountFormDialog";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
+import { QueryError } from "@/features/shared/components/QueryError";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { useDocumentTitle } from "@/lib/utils/useDocumentTitle";
 import { greetingKey } from "../greeting";
@@ -21,7 +21,6 @@ import styles from "./OverviewScreen.module.css";
 export function OverviewScreen() {
   const { t } = useTranslation();
   const format = useFormat();
-  const errorMessage = useErrorMessage();
   const dashboard = useDashboard();
   const [accountFormOpen, setAccountFormOpen] = useState(false);
   useDocumentTitle(t("nav.home"));
@@ -37,10 +36,7 @@ export function OverviewScreen() {
         })}
       />
       {dashboard.isError ? (
-        <ErrorState
-          description={errorMessage(dashboard.error)}
-          onRetry={() => void dashboard.refetch()}
-        />
+        <QueryError query={dashboard} />
       ) : dashboard.hasAccounts === false ? (
         <Card>
           <EmptyState

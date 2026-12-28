@@ -3,22 +3,14 @@
 import { RotateCcw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Button,
-  Card,
-  ConfirmDialog,
-  EmptyState,
-  ErrorState,
-  PageHeader,
-  Tabs,
-} from "@/components/ui";
+import { Button, Card, ConfirmDialog, EmptyState, PageHeader, Tabs } from "@/components/ui";
 import { categoryDisplayName } from "@/features/categories/displayName";
 import { useAllCategories } from "@/features/categories/hooks";
 import { ruleTitle } from "@/features/recurring/ruleTitle";
-import { ListSkeleton } from "@/features/shared/components/ListSkeleton";
 import styles from "@/features/shared/components/EntityList.module.css";
+import { ListSkeletonCard } from "@/features/shared/components/ListSkeleton";
+import { QueryError } from "@/features/shared/components/QueryError";
 import { signedCents } from "@/features/transactions/amount";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { useDocumentTitle } from "@/lib/utils/useDocumentTitle";
 import { TRASH_KINDS, type TrashKind, useTrash, useTrashMutations } from "../hooks";
@@ -34,7 +26,6 @@ interface TrashEntry {
 export function TrashScreen() {
   const { t } = useTranslation();
   const format = useFormat();
-  const errorMessage = useErrorMessage();
   useDocumentTitle(t("trash.title"));
   const trash = useTrash();
   const categories = useAllCategories();
@@ -191,11 +182,9 @@ export function TrashScreen() {
     <>
       <PageHeader title={t("trash.title")} description={t("trash.description")} />
       {trash.isError ? (
-        <ErrorState description={errorMessage(trash.error)} onRetry={() => void trash.refetch()} />
+        <QueryError query={trash} />
       ) : !trash.data ? (
-        <Card padding="none">
-          <ListSkeleton />
-        </Card>
+        <ListSkeletonCard />
       ) : (
         <Tabs
           label={t("trash.title")}

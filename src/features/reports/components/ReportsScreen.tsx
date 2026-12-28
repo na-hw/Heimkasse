@@ -9,7 +9,6 @@ import {
   Card,
   ChartContainer,
   EmptyState,
-  ErrorState,
   PageHeader,
   Skeleton,
   StatCard,
@@ -17,10 +16,10 @@ import {
 } from "@/components/ui";
 import { useCategoryLookup } from "@/features/categories/hooks";
 import { ExportMenu } from "@/features/shared/components/ExportMenu";
+import { QueryError } from "@/features/shared/components/QueryError";
 import { PeriodNavigator } from "@/features/shared/components/PeriodNavigator";
 import { useExport } from "@/features/shared/useExport";
 import { useTransactionEditor } from "@/features/transactions/editorStore";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { todayIso } from "@/lib/utils/dates";
 import { useDocumentTitle } from "@/lib/utils/useDocumentTitle";
@@ -36,7 +35,6 @@ import styles from "./ReportsScreen.module.css";
 export function ReportsScreen() {
   const { t, i18n } = useTranslation();
   const format = useFormat();
-  const errorMessage = useErrorMessage();
   useDocumentTitle(t("reports.title"));
   const today = todayIso();
   const [mode, setMode] = useState<ReportMode>("month");
@@ -114,10 +112,7 @@ export function ReportsScreen() {
     return (
       <>
         {header}
-        <ErrorState
-          description={errorMessage(report.error)}
-          onRetry={() => void report.refetch()}
-        />
+        <QueryError query={report} />
       </>
     );
 

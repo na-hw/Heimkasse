@@ -1,23 +1,14 @@
 "use client";
 
-import { Gauge, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { Gauge, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Button,
-  Card,
-  CategoryIcon,
-  ChartContainer,
-  DropdownMenu,
-  EmptyState,
-  ErrorState,
-  IconButton,
-  StatCard,
-} from "@/components/ui";
+import { Button, Card, CategoryIcon, ChartContainer, EmptyState, StatCard } from "@/components/ui";
 import { ValueBarChart } from "@/features/reports/components/charts";
-import { ListSkeleton } from "@/features/shared/components/ListSkeleton";
 import list from "@/features/shared/components/EntityList.module.css";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
+import { ListSkeletonCard } from "@/features/shared/components/ListSkeleton";
+import { QueryError } from "@/features/shared/components/QueryError";
+import { MENU_SEPARATOR, RowMenu, useMenuEntries } from "@/features/shared/components/RowMenu";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { cn } from "@/lib/utils/cn";
 import { consumptionPeriods, meterStats } from "../consumption";
@@ -31,8 +22,8 @@ import styles from "./MetersPanel.module.css";
 /** Meters with readings, consumption per period and yearly projection. */
 export function MetersPanel() {
   const { t } = useTranslation();
+  const entries = useMenuEntries();
   const format = useFormat();
-  const errorMessage = useErrorMessage();
   const meters = useMeters();
   const mutations = useMeterMutations();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -65,16 +56,8 @@ export function MetersPanel() {
     </>
   );
 
-  if (meters.isError)
-    return (
-      <ErrorState description={errorMessage(meters.error)} onRetry={() => void meters.refetch()} />
-    );
-  if (!data)
-    return (
-      <Card padding="none">
-        <ListSkeleton />
-      </Card>
-    );
+  if (meters.isError) return <QueryError query={meters} />;
+  if (!data) return <ListSkeletonCard />;
   if (!selected)
     return (
       <>
@@ -155,31 +138,15 @@ export function MetersPanel() {
             >
               {t("meters.readings.add")}
             </Button>
-            <DropdownMenu
-              trigger={
-                <IconButton
-                  label={t("common.actionsFor", { name: meter.name })}
-                  icon={<MoreHorizontal />}
-                />
-              }
+            <RowMenu
+              name={meter.name}
               items={[
-                {
-                  id: "edit",
-                  label: t("common.edit"),
-                  icon: <Pencil />,
-                  onSelect: () => setMeterTarget({ meter }),
-                },
-                { type: "separator", id: "sep" },
-                {
-                  id: "delete",
-                  label: t("common.delete"),
-                  icon: <Trash2 />,
-                  tone: "danger",
-                  onSelect: () => {
-                    setSelectedId(null);
-                    mutations.remove.mutate(meter.id);
-                  },
-                },
+                entries.edit(() => setMeterTarget({ meter })),
+                MENU_SEPARATOR,
+                entries.remove(() => {
+                  setSelectedId(null);
+                  mutations.remove.mutate(meter.id);
+                }),
               ]}
             />
           </>
@@ -280,27 +247,11 @@ export function MetersPanel() {
                         .join(" · ")}
                     </span>
                   </div>
-                  <DropdownMenu
-                    trigger={
-                      <IconButton
-                        label={t("common.actionsFor", { name: label })}
-                        icon={<MoreHorizontal />}
-                      />
-                    }
+                  <RowMenu
+                    name={label}
                     items={[
-                      {
-                        id: "edit",
-                        label: t("common.edit"),
-                        icon: <Pencil />,
-                        onSelect: () => setReadingTarget({ meter, readings, reading }),
-                      },
-                      {
-                        id: "delete",
-                        label: t("common.delete"),
-                        icon: <Trash2 />,
-                        tone: "danger",
-                        onSelect: () => mutations.removeReading.mutate(reading.id),
-                      },
+                      entries.edit(() => setReadingTarget({ meter, readings, reading })),
+                      entries.remove(() => mutations.removeReading.mutate(reading.id)),
                     ]}
                   />
                 </li>

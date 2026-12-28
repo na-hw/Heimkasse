@@ -1,17 +1,6 @@
 "use client";
 
-import {
-  Archive,
-  ArchiveRestore,
-  ArrowDown,
-  ArrowUp,
-  FolderPlus,
-  FolderTree,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { FolderPlus, FolderTree, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -20,17 +9,15 @@ import {
   Card,
   CategoryIcon,
   ConfirmDialog,
-  DropdownMenu,
   EmptyState,
-  ErrorState,
-  IconButton,
   type MenuEntry,
   PageHeader,
   Tabs,
 } from "@/components/ui";
-import { ListSkeleton } from "@/features/shared/components/ListSkeleton";
 import styles from "@/features/shared/components/EntityList.module.css";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
+import { ListSkeletonCard } from "@/features/shared/components/ListSkeleton";
+import { QueryError } from "@/features/shared/components/QueryError";
+import { MENU_SEPARATOR, RowMenu, useMenuEntries } from "@/features/shared/components/RowMenu";
 import { cn } from "@/lib/utils/cn";
 import { useDocumentTitle } from "@/lib/utils/useDocumentTitle";
 import { categoryDisplayName } from "../displayName";
@@ -42,7 +29,7 @@ import { CategoryFormDialog, type CategoryFormTarget } from "./CategoryFormDialo
 /** Category tree per type with create, edit, reorder, archive and delete. */
 export function CategoriesScreen() {
   const { t } = useTranslation();
-  const errorMessage = useErrorMessage();
+  const entries = useMenuEntries();
   useDocumentTitle(t("categories.title"));
   const categories = useAllCategories();
   const mutations = useCategoryMutations();
@@ -65,12 +52,7 @@ export function CategoriesScreen() {
     const siblings = siblingsOf(all, category);
     const index = siblings.findIndex((s) => s.id === category.id);
     return [
-      {
-        id: "edit",
-        label: t("common.edit"),
-        icon: <Pencil />,
-        onSelect: () => setFormTarget({ category }),
-      },
+      entries.edit(() => setFormTarget({ category })),
       ...(!category.parent_id && !category.archived
         ? [
             {
@@ -82,41 +64,14 @@ export function CategoriesScreen() {
             },
           ]
         : []),
-      {
-        id: "up",
-        label: t("common.moveUp"),
-        icon: <ArrowUp />,
-        disabled: index <= 0,
-        onSelect: () => mutations.move.mutate({ siblings, id: category.id, direction: "up" }),
-      },
-      {
-        id: "down",
-        label: t("common.moveDown"),
-        icon: <ArrowDown />,
-        disabled: index === siblings.length - 1,
-        onSelect: () => mutations.move.mutate({ siblings, id: category.id, direction: "down" }),
-      },
-      { type: "separator", id: "sep" },
-      category.archived
-        ? {
-            id: "unarchive",
-            label: t("common.unarchive"),
-            icon: <ArchiveRestore />,
-            onSelect: () => mutations.setArchived.mutate({ id: category.id, archived: false, all }),
-          }
-        : {
-            id: "archive",
-            label: t("common.archive"),
-            icon: <Archive />,
-            onSelect: () => mutations.setArchived.mutate({ id: category.id, archived: true, all }),
-          },
-      {
-        id: "delete",
-        label: t("common.delete"),
-        icon: <Trash2 />,
-        tone: "danger",
-        onSelect: () => void requestDelete(category),
-      },
+      ...entries.move(index, siblings.length, (direction) =>
+        mutations.move.mutate({ siblings, id: category.id, direction }),
+      ),
+      MENU_SEPARATOR,
+      entries.archive(category.archived, (archived) =>
+        mutations.setArchived.mutate({ id: category.id, archived, all }),
+      ),
+      entries.remove(() => void requestDelete(category)),
     ];
   };
 
@@ -133,12 +88,7 @@ export function CategoriesScreen() {
           {meta && <span className={styles.meta}>{meta}</span>}
         </div>
         <div className={styles.end}>
-          <DropdownMenu
-            trigger={
-              <IconButton label={t("common.actionsFor", { name })} icon={<MoreHorizontal />} />
-            }
-            items={menu(category)}
-          />
+          <RowMenu name={name} items={menu(category)} />
         </div>
       </li>
     );
@@ -204,14 +154,9 @@ export function CategoriesScreen() {
         }
       />
       {categories.isError ? (
-        <ErrorState
-          description={errorMessage(categories.error)}
-          onRetry={() => void categories.refetch()}
-        />
+        <QueryError query={categories} />
       ) : !categories.data ? (
-        <Card padding="none">
-          <ListSkeleton rows={6} />
-        </Card>
+        <ListSkeletonCard rows={6} />
       ) : (
         <>
           <Tabs

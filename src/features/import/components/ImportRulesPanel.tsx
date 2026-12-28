@@ -1,14 +1,15 @@
 "use client";
 
-import { ArrowDown, ArrowUp, MoreHorizontal, Pencil, Plus, Trash2, Wand2 } from "lucide-react";
+import { Plus, Wand2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Card, DropdownMenu, EmptyState, ErrorState, IconButton } from "@/components/ui";
+import { Button, Card, EmptyState } from "@/components/ui";
 import { categoryDisplayName } from "@/features/categories/displayName";
 import { useAllCategories } from "@/features/categories/hooks";
-import { ListSkeleton } from "@/features/shared/components/ListSkeleton";
 import list from "@/features/shared/components/EntityList.module.css";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
+import { ListSkeleton } from "@/features/shared/components/ListSkeleton";
+import { QueryError } from "@/features/shared/components/QueryError";
+import { MENU_SEPARATOR, RowMenu, useMenuEntries } from "@/features/shared/components/RowMenu";
 import { useImportRuleMutations, useImportRules } from "../hooks";
 import type { ImportRule } from "../schemas";
 import { ImportRuleFormDialog } from "./ImportRuleFormDialog";
@@ -16,7 +17,7 @@ import { ImportRuleFormDialog } from "./ImportRuleFormDialog";
 /** Import rules: ordered list, first match wins. */
 export function ImportRulesPanel() {
   const { t } = useTranslation();
-  const errorMessage = useErrorMessage();
+  const entries = useMenuEntries();
   const rules = useImportRules();
   const categories = useAllCategories();
   const mutations = useImportRuleMutations();
@@ -43,10 +44,7 @@ export function ImportRulesPanel() {
         padding="none"
       >
         {rules.isError ? (
-          <ErrorState
-            description={errorMessage(rules.error)}
-            onRetry={() => void rules.refetch()}
-          />
+          <QueryError query={rules} />
         ) : !rules.data ? (
           <ListSkeleton rows={2} />
         ) : data.length === 0 ? (
@@ -78,49 +76,16 @@ export function ImportRulesPanel() {
                     </span>
                   </div>
                   <div className={list.end}>
-                    <DropdownMenu
-                      trigger={
-                        <IconButton
-                          label={t("common.actionsFor", { name: rule.match_text })}
-                          icon={<MoreHorizontal />}
-                          showTooltip={false}
-                        />
-                      }
+                    <RowMenu
+                      name={rule.match_text}
+                      showTooltip={false}
                       items={[
-                        {
-                          id: "edit",
-                          label: t("common.edit"),
-                          icon: <Pencil />,
-                          onSelect: () => setTarget({ rule, nextOrder }),
-                        },
-                        {
-                          id: "up",
-                          label: t("common.moveUp"),
-                          icon: <ArrowUp />,
-                          disabled: index === 0,
-                          onSelect: () =>
-                            mutations.move.mutate({ siblings: data, id: rule.id, direction: "up" }),
-                        },
-                        {
-                          id: "down",
-                          label: t("common.moveDown"),
-                          icon: <ArrowDown />,
-                          disabled: index === data.length - 1,
-                          onSelect: () =>
-                            mutations.move.mutate({
-                              siblings: data,
-                              id: rule.id,
-                              direction: "down",
-                            }),
-                        },
-                        { type: "separator", id: "sep" },
-                        {
-                          id: "del",
-                          label: t("common.delete"),
-                          icon: <Trash2 />,
-                          tone: "danger",
-                          onSelect: () => mutations.remove.mutate(rule.id),
-                        },
+                        entries.edit(() => setTarget({ rule, nextOrder })),
+                        ...entries.move(index, data.length, (direction) =>
+                          mutations.move.mutate({ siblings: data, id: rule.id, direction }),
+                        ),
+                        MENU_SEPARATOR,
+                        entries.remove(() => mutations.remove.mutate(rule.id)),
                       ]}
                     />
                   </div>

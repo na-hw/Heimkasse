@@ -1,30 +1,15 @@
 "use client";
 
-import {
-  CircleAlert,
-  CircleCheck,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Receipt,
-  Trash2,
-} from "lucide-react";
+import { CircleAlert, CircleCheck, Plus, Receipt } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Badge,
-  Button,
-  Card,
-  DropdownMenu,
-  EmptyState,
-  ErrorState,
-  IconButton,
-} from "@/components/ui";
+import { Badge, Button, Card, EmptyState } from "@/components/ui";
 import { useAllCategories } from "@/features/categories/hooks";
-import { ListSkeleton } from "@/features/shared/components/ListSkeleton";
 import list from "@/features/shared/components/EntityList.module.css";
+import { ListSkeletonCard } from "@/features/shared/components/ListSkeleton";
+import { QueryError } from "@/features/shared/components/QueryError";
+import { RowMenu, useMenuEntries } from "@/features/shared/components/RowMenu";
 import { useAllTransactions } from "@/features/transactions/hooks";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { useSettlementMutations, useSettlements } from "../hooks";
 import type { UtilitySettlement } from "../schemas";
@@ -35,8 +20,8 @@ import styles from "./SettlementsPanel.module.css";
 /** Yearly Nebenkosten settlements: prepayments vs. actual costs. */
 export function SettlementsPanel() {
   const { t } = useTranslation();
+  const entries = useMenuEntries();
   const format = useFormat();
-  const errorMessage = useErrorMessage();
   const settlements = useSettlements();
   const transactions = useAllTransactions();
   const categories = useAllCategories();
@@ -57,19 +42,8 @@ export function SettlementsPanel() {
     <SettlementFormDialog target={target} onClose={() => setTarget(null)} usedYears={usedYears} />
   );
 
-  if (settlements.isError)
-    return (
-      <ErrorState
-        description={errorMessage(settlements.error)}
-        onRetry={() => void settlements.refetch()}
-      />
-    );
-  if (!settlements.data)
-    return (
-      <Card padding="none">
-        <ListSkeleton />
-      </Card>
-    );
+  if (settlements.isError) return <QueryError query={settlements} />;
+  if (!settlements.data) return <ListSkeletonCard />;
   if (settlements.data.length === 0)
     return (
       <>
@@ -134,27 +108,11 @@ export function SettlementsPanel() {
                   )}
                   {s.notes && <span className={list.meta}>{s.notes}</span>}
                 </div>
-                <DropdownMenu
-                  trigger={
-                    <IconButton
-                      label={t("common.actionsFor", { name: year(s.year) })}
-                      icon={<MoreHorizontal />}
-                    />
-                  }
+                <RowMenu
+                  name={year(s.year)}
                   items={[
-                    {
-                      id: "edit",
-                      label: t("common.edit"),
-                      icon: <Pencil />,
-                      onSelect: () => setTarget({ settlement: s }),
-                    },
-                    {
-                      id: "delete",
-                      label: t("common.delete"),
-                      icon: <Trash2 />,
-                      tone: "danger",
-                      onSelect: () => remove.mutate(s.id),
-                    },
+                    entries.edit(() => setTarget({ settlement: s })),
+                    entries.remove(() => remove.mutate(s.id)),
                   ]}
                 />
               </li>

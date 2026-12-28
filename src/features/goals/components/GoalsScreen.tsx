@@ -3,9 +3,9 @@
 import { Plus, Target } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Card, EmptyState, ErrorState, PageHeader, Skeleton } from "@/components/ui";
+import { Button, Card, EmptyState, PageHeader, Skeleton } from "@/components/ui";
 import list from "@/features/shared/components/EntityList.module.css";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
+import { QueryError } from "@/features/shared/components/QueryError";
 import { useDocumentTitle } from "@/lib/utils/useDocumentTitle";
 import { type GoalView, useGoals } from "../hooks";
 import type { SavingsGoal } from "../schemas";
@@ -17,7 +17,6 @@ import styles from "./GoalsScreen.module.css";
 /** Savings goals with progress, projection and contributions. */
 export function GoalsScreen() {
   const { t } = useTranslation();
-  const errorMessage = useErrorMessage();
   useDocumentTitle(t("goals.title"));
   const goals = useGoals();
   const [target, setTarget] = useState<{ goal: SavingsGoal | null } | null>(null);
@@ -53,7 +52,7 @@ export function GoalsScreen() {
         actions={addButton}
       />
       {goals.isError ? (
-        <ErrorState description={errorMessage(goals.error)} onRetry={() => void goals.refetch()} />
+        <QueryError query={goals} />
       ) : !data ? (
         <div className={styles.grid}>
           <Skeleton height="14rem" />

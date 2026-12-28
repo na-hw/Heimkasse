@@ -3,16 +3,8 @@
 import { Download, FileText, Paperclip, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Button,
-  Dialog,
-  EmptyState,
-  ErrorState,
-  FileInput,
-  IconButton,
-  Skeleton,
-} from "@/components/ui";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
+import { Button, Dialog, EmptyState, FileInput, IconButton, Skeleton } from "@/components/ui";
+import { QueryError } from "@/features/shared/components/QueryError";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { useAttachmentImage, useAttachmentMutations, useAttachments } from "../hooks";
 import type { Attachment, AttachmentEntityType } from "../schemas";
@@ -82,7 +74,6 @@ export function AttachmentsDialog({
 }) {
   const { t } = useTranslation();
   const format = useFormat();
-  const errorMessage = useErrorMessage();
   const attachments = useAttachments(target?.entityType ?? "transaction", target?.entityId ?? null);
   const { add, addFiles, remove, download } = useAttachmentMutations();
   const [previewId, setPreviewId] = useState<string | null>(null);
@@ -125,10 +116,7 @@ export function AttachmentsDialog({
             }}
           />
         ) : attachments.isError ? (
-          <ErrorState
-            description={errorMessage(attachments.error)}
-            onRetry={() => void attachments.refetch()}
-          />
+          <QueryError query={attachments} />
         ) : attachments.isPending ? (
           <Skeleton height="4rem" />
         ) : attachments.data.length === 0 ? (

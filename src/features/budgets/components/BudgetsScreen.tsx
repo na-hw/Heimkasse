@@ -1,6 +1,6 @@
 "use client";
 
-import { MoreHorizontal, Pencil, PiggyBank, Plus, Trash2, Wallet } from "lucide-react";
+import { PiggyBank, Plus, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -8,18 +8,16 @@ import {
   Button,
   Card,
   CategoryIcon,
-  DropdownMenu,
   EmptyState,
-  ErrorState,
-  IconButton,
   PageHeader,
   StatCard,
 } from "@/components/ui";
 import { categoryDisplayName } from "@/features/categories/displayName";
 import { useAllCategories } from "@/features/categories/hooks";
-import { ListSkeleton } from "@/features/shared/components/ListSkeleton";
+import { ListSkeletonCard } from "@/features/shared/components/ListSkeleton";
+import { QueryError } from "@/features/shared/components/QueryError";
+import { MENU_SEPARATOR, RowMenu, useMenuEntries } from "@/features/shared/components/RowMenu";
 import { PeriodNavigator } from "@/features/shared/components/PeriodNavigator";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { usePreferences } from "@/lib/preferences/store";
 import { useDocumentTitle } from "@/lib/utils/useDocumentTitle";
@@ -34,8 +32,8 @@ import styles from "./BudgetsScreen.module.css";
 /** Monthly budgets per category with progress for the current (or a past) budget period. */
 export function BudgetsScreen() {
   const { t } = useTranslation();
+  const entries = useMenuEntries();
   const format = useFormat();
-  const errorMessage = useErrorMessage();
   useDocumentTitle(t("budgets.title"));
   const startDay = usePreferences((s) => s.budgetMonthStartDay);
   const current = useCurrentBudgetPeriod();
@@ -73,14 +71,9 @@ export function BudgetsScreen() {
         actions={addButton}
       />
       {statuses.isError ? (
-        <ErrorState
-          description={errorMessage(statuses.error)}
-          onRetry={() => void statuses.refetch()}
-        />
+        <QueryError query={statuses} />
       ) : !statuses.data ? (
-        <Card padding="none">
-          <ListSkeleton />
-        </Card>
+        <ListSkeletonCard />
       ) : statuses.data.length === 0 ? (
         <Card>
           <EmptyState
@@ -150,28 +143,12 @@ export function BudgetsScreen() {
                         </span>
                       </p>
                     </div>
-                    <DropdownMenu
-                      trigger={
-                        <IconButton
-                          label={t("common.actionsFor", { name })}
-                          icon={<MoreHorizontal />}
-                        />
-                      }
+                    <RowMenu
+                      name={name}
                       items={[
-                        {
-                          id: "edit",
-                          label: t("common.edit"),
-                          icon: <Pencil />,
-                          onSelect: () => setTarget({ budget: status.budget }),
-                        },
-                        { type: "separator", id: "sep" },
-                        {
-                          id: "delete",
-                          label: t("common.delete"),
-                          icon: <Trash2 />,
-                          tone: "danger",
-                          onSelect: () => remove.mutate(status.budget.id),
-                        },
+                        entries.edit(() => setTarget({ budget: status.budget })),
+                        MENU_SEPARATOR,
+                        entries.remove(() => remove.mutate(status.budget.id)),
                       ]}
                     />
                   </li>

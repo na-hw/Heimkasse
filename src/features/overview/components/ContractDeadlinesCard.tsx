@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { Button, Card, CategoryIcon, ErrorState, Skeleton } from "@/components/ui";
+import { Button, Card, CategoryIcon, Skeleton } from "@/components/ui";
 import { useCategoryLookup } from "@/features/categories/hooks";
 import { ContractDeadline } from "@/features/contracts/components/ContractDeadline";
 import { useContracts } from "@/features/contracts/hooks";
 import list from "@/features/shared/components/EntityList.module.css";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
+import { QueryError } from "@/features/shared/components/QueryError";
 import styles from "./OverviewScreen.module.css";
 
 const WINDOW_DAYS = 60;
@@ -15,7 +15,6 @@ const WINDOW_DAYS = 60;
 /** Contracts whose cancellation deadline is within the next 60 days. */
 export function ContractDeadlinesCard() {
   const { t } = useTranslation();
-  const errorMessage = useErrorMessage();
   const contracts = useContracts();
   const categories = useCategoryLookup();
   const upcoming = (contracts.data?.active ?? []).filter(
@@ -35,10 +34,7 @@ export function ContractDeadlinesCard() {
     >
       {contracts.isError ? (
         <div className={styles.cardBody}>
-          <ErrorState
-            description={errorMessage(contracts.error)}
-            onRetry={() => void contracts.refetch()}
-          />
+          <QueryError query={contracts} />
         </div>
       ) : !contracts.data ? (
         <div className={styles.cardBody}>

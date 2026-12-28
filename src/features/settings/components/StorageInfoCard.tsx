@@ -2,8 +2,8 @@
 
 import { Database, FolderTree, Landmark, Layers } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Card, ErrorState, StatCard } from "@/components/ui";
-import { useErrorMessage } from "@/lib/errors/useErrorMessage";
+import { Card, StatCard } from "@/components/ui";
+import { QueryError } from "@/features/shared/components/QueryError";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { useStorageInfo } from "../hooks";
 import styles from "./SettingsScreen.module.css";
@@ -12,13 +12,12 @@ import styles from "./SettingsScreen.module.css";
 export function StorageInfoCard() {
   const { t } = useTranslation();
   const format = useFormat();
-  const errorMessage = useErrorMessage();
   const info = useStorageInfo();
 
   return (
     <Card title={t("settings.sections.data")} description={t("home.intro")}>
       {info.isError ? (
-        <ErrorState description={errorMessage(info.error)} onRetry={() => void info.refetch()} />
+        <QueryError query={info} />
       ) : (
         <div className={styles.stats}>
           <StatCard

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
-import { Skeleton } from "@/components/ui";
+import { Card, Skeleton } from "@/components/ui";
 import styles from "./EntityList.module.css";
 
 /** Loading placeholder for entity lists. */
@@ -19,5 +19,14 @@ export function ListSkeleton({ rows = 4 }: { rows?: number }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/** `ListSkeleton` in the card that will hold the list. */
+export function ListSkeletonCard({ rows }: { rows?: number }) {
+  return (
+    <Card padding="none">
+      <ListSkeleton rows={rows} />
+    </Card>
   );
 }
