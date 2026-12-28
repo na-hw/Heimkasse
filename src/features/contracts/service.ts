@@ -50,10 +50,13 @@ export async function updateContract(
   today: string,
 ): Promise<void> {
   const ops = [repos.contracts.prepareUpdate(contract.id, patch)];
+  // Only real changes: the payment may have been adjusted on its own.
+  const changed = <K extends keyof ContractUpdate>(key: K) =>
+    patch[key] !== undefined && patch[key] !== contract[key];
   const rulePatch = {
-    ...(patch.amount_cents !== undefined && { amount_cents: patch.amount_cents }),
-    ...(patch.billing_frequency !== undefined && { frequency: patch.billing_frequency }),
-    ...(patch.category_id !== undefined && { category_id: patch.category_id }),
+    ...(changed("amount_cents") && { amount_cents: patch.amount_cents }),
+    ...(changed("billing_frequency") && { frequency: patch.billing_frequency }),
+    ...(changed("category_id") && { category_id: patch.category_id }),
   };
   const rule = await linkedRule(repos, contract);
   if (rule && Object.keys(rulePatch).length > 0)

@@ -65,4 +65,18 @@ describe.each(ADAPTER_FACTORIES)("contract service on $name", ({ create }) => {
     expect((await repos.contracts.getOrThrow(contract.id)).status).toBe("active");
     expect((await repos.recurringRules.getOrThrow(ruleId)).end_date).toBeNull();
   });
+
+  it("leaves a payment that was changed on its own alone unless the contract value changes", async () => {
+    const contract = await createContract(repos, input, {
+      account_id: giro,
+      first_payment_date: "2026-12-01",
+    });
+    const ruleId = contract.recurring_rule_id ?? "";
+    await repos.recurringRules.update(ruleId, { amount_cents: 1500 });
+    // The form always sends all fields.
+    const { name, amount_cents, billing_frequency, category_id } = contract;
+    const patch = { name, amount_cents, billing_frequency, category_id, notes: "neu" };
+    await updateContract(repos, contract, patch, "2026-11-08");
+    expect((await repos.recurringRules.getOrThrow(ruleId)).amount_cents).toBe(1500);
+  });
 });
