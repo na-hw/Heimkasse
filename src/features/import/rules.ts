@@ -10,7 +10,7 @@ const includes = (value: string | null, text: string) =>
   value !== null && value.toLocaleLowerCase("de").includes(text.toLocaleLowerCase("de"));
 
 /** True if the rule's text occurs (case-insensitive) in the chosen field. */
-export function ruleMatches(rule: ImportRule, row: { payee: string | null; note: string | null }) {
+function ruleMatches(rule: ImportRule, row: { payee: string | null; note: string | null }) {
   const text = rule.match_text.trim();
   if (text === "") return false;
   if (rule.match_field === "payee") return includes(row.payee, text);

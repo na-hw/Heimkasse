@@ -41,7 +41,7 @@ export function relativeChange(current: number, previous: number): number | null
 }
 
 /** Top-level category id (subcategories roll up to their parent); null = uncategorized. */
-export function rootCategoryId(
+function rootCategoryId(
   categoryById: ReadonlyMap<string, Pick<Category, "id" | "parent_id">>,
   id: string | null,
 ): string | null {

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { validationMessage } from "./messages";
 
 /** Maps Zod issues to translation keys (see messages.ts). Installed once at startup. */
-export function installZodErrorMap(): void {
+function installZodErrorMap(): void {
   z.config({
     customError: (issue) => {
       switch (issue.code) {

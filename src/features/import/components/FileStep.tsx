@@ -10,7 +10,7 @@ import { BUILTIN_PRESETS } from "../presets";
 import styles from "./ImportScreen.module.css";
 
 /** 10 MB is far beyond any bank export; protects against picking the wrong file. */
-export const MAX_CSV_BYTES = 10 * 1024 * 1024;
+const MAX_CSV_BYTES = 10 * 1024 * 1024;
 
 interface Props {
   accounts: Account[];

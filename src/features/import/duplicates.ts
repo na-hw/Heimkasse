@@ -24,7 +24,7 @@ export interface HashInput {
 }
 
 /** Identity of a bank row (before rules rename anything). */
-export function rowFingerprint(row: HashInput): string {
+function rowFingerprint(row: HashInput): string {
   return [row.accountId, row.date, row.amountCents, normalize(row.payee), normalize(row.note)].join(
     "|",
   );

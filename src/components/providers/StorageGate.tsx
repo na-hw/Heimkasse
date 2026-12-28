@@ -12,7 +12,7 @@ import { usePreferences } from "@/lib/preferences/store";
 import { RepositoriesContext } from "./RepositoriesContext";
 import { Splash } from "./Splash";
 
-export const STORAGE_QUERY_KEY = ["storage"] as const;
+const STORAGE_QUERY_KEY = ["storage"] as const;
 
 /**
  * Opens local storage (SQLite in Tauri, IndexedDB in the browser), runs

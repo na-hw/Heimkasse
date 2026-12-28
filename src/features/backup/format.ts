@@ -12,7 +12,7 @@ export const BACKUP_APP_ID = "heimkasse";
 export const DEVICE_SETTING_KEYS: readonly string[] = ["app_lock", "auto_backup"];
 
 /** Attachment files are only ever stored below `attachments/` with a generated name. */
-export const BACKUP_FILE_PATH = /^attachments\/[A-Za-z0-9-]{1,64}\.[a-z0-9]{1,8}$/;
+const BACKUP_FILE_PATH = /^attachments\/[A-Za-z0-9-]{1,64}\.[a-z0-9]{1,8}$/;
 
 const tablesShape = Object.fromEntries(
   TABLE_NAMES.map((name) => [name, z.array(z.record(z.string(), z.unknown())).default([])]),

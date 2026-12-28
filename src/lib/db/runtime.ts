@@ -8,7 +8,7 @@ export async function isTauriRuntime(): Promise<boolean> {
 }
 
 /** Creates the adapter for the current runtime (SQLite in Tauri, IndexedDB in browsers). */
-export async function createStorageAdapter(): Promise<StorageAdapter> {
+async function createStorageAdapter(): Promise<StorageAdapter> {
   if (await isTauriRuntime()) {
     const [{ createTauriExecutor }, { TauriSqliteAdapter }] = await Promise.all([
       import("./adapters/sqlite/tauriExecutor"),

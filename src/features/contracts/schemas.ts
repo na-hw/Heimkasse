@@ -10,7 +10,7 @@ import {
 
 export const BILLING_FREQUENCIES = ["weekly", "monthly", "quarterly", "yearly"] as const;
 export const NOTICE_UNITS = ["days", "weeks", "months"] as const;
-export const CONTRACT_STATUSES = ["active", "cancelled", "ended"] as const;
+const CONTRACT_STATUSES = ["active", "cancelled", "ended"] as const;
 
 const fields = {
   name: requiredText(80),

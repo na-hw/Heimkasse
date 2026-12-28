@@ -50,4 +50,3 @@ export type SavingsGoalCreate = z.input<typeof savingsGoalCreateSchema>;
 export type SavingsGoalUpdate = z.input<typeof savingsGoalUpdateSchema>;
 export type GoalContribution = z.infer<typeof goalContributionSchema>;
 export type GoalContributionCreate = z.input<typeof goalContributionCreateSchema>;
-export type GoalContributionUpdate = z.input<typeof goalContributionUpdateSchema>;

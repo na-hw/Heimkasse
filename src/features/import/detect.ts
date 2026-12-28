@@ -12,7 +12,7 @@ export interface ParsedFile {
 }
 
 /** Decodes and parses with explicit settings (used when the user changes them). */
-export function parseFile(
+function parseFile(
   bytes: Uint8Array,
   encoding: CsvEncoding,
   delimiter: CsvDelimiter,
@@ -23,7 +23,7 @@ export function parseFile(
 }
 
 /** Fills date format and decimal separator from the data where the preset doesn't fit. */
-export function refineFormat(rows: readonly string[][], format: ImportFormat): ImportFormat {
+function refineFormat(rows: readonly string[][], format: ImportFormat): ImportFormat {
   const dates = columnSamples(rows, format.headerRow, format.mapping.date);
   const amounts = columnSamples(rows, format.headerRow, format.mapping.amount);
   const filled = dates.filter((d) => d.trim() !== "");

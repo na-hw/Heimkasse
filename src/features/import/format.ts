@@ -36,7 +36,7 @@ export interface ImportFormat {
  * A bank preset identifies columns by header name (candidates per field),
  * so it keeps working when a bank adds or reorders columns.
  */
-export const bankPresetSchema = z.object({
+const bankPresetSchema = z.object({
   id: z.string().min(1).max(64),
   name: z.string().trim().min(1).max(60),
   encoding: z.enum(CSV_ENCODINGS).nullable(),

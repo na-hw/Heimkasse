@@ -3,12 +3,12 @@ import type { Repositories } from "@/features/repositories";
 import { BACKUP_FILE_NAME, backupFileName } from "./format";
 import { createBackupJson } from "./service";
 
-export const AUTO_BACKUP_KEY = "auto_backup";
+const AUTO_BACKUP_KEY = "auto_backup";
 export const AUTO_BACKUP_FREQUENCIES = ["daily", "weekly"] as const;
-export type AutoBackupFrequency = (typeof AUTO_BACKUP_FREQUENCIES)[number];
+type AutoBackupFrequency = (typeof AUTO_BACKUP_FREQUENCIES)[number];
 
 /** Automatic backups (desktop only); stored in the settings row `auto_backup`. */
-export const autoBackupConfigSchema = z.object({
+const autoBackupConfigSchema = z.object({
   enabled: z.boolean(),
   folder: z.string().min(1).max(4096).nullable(),
   frequency: z.enum(AUTO_BACKUP_FREQUENCIES),
@@ -66,7 +66,7 @@ export async function saveAutoBackupConfig(
  * automatic backups. The folder is in the fs scope because the user picked
  * it in the dialog (persisted across restarts by tauri-plugin-persisted-scope).
  */
-export async function writeAutoBackup(repos: Repositories, folder: string, keep: number) {
+async function writeAutoBackup(repos: Repositories, folder: string, keep: number) {
   const [{ join }, fs] = await Promise.all([
     import("@tauri-apps/api/path"),
     import("@tauri-apps/plugin-fs"),

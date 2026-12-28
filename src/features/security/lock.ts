@@ -8,17 +8,16 @@ import { fromBase64, toBase64 } from "@/lib/utils/base64";
  *
  * Unlock methods are pluggable: today only "password"; a "biometric" method
  * (Touch ID / Face ID via a Tauri plugin) can be added as another entry of
- * `LockMethod` with its own verifier, without changing the lock gate.
+ * `LOCK_METHODS` with its own verifier, without changing the lock gate.
  */
-export const LOCK_METHODS = ["password"] as const;
-export type LockMethod = (typeof LOCK_METHODS)[number];
+const LOCK_METHODS = ["password"] as const;
 
-export const APP_LOCK_KEY = "app_lock";
+const APP_LOCK_KEY = "app_lock";
 export const MIN_PASSWORD_LENGTH = 4;
 export const AUTO_LOCK_MINUTES = [0, 1, 5, 15, 30] as const;
 const ITERATIONS = 310_000;
 
-export const appLockSchema = z.object({
+const appLockSchema = z.object({
   version: z.literal(1),
   method: z.enum(LOCK_METHODS),
   algorithm: z.literal("PBKDF2-SHA256"),

@@ -79,7 +79,7 @@ export function detectDelimiter(text: string): CsvDelimiter {
 }
 
 /** Most common row width (the width of the actual transaction table). */
-export function tableWidth(rows: readonly string[][]): number {
+function tableWidth(rows: readonly string[][]): number {
   return mostCommon(rows.map((r) => r.length)).value;
 }
 

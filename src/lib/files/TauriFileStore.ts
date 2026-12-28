@@ -1,7 +1,7 @@
 import type { FileStore } from "./types";
 
 /** Only these folders inside the app data directory are used (and allowed in the capability). */
-export const FILE_ROOTS = ["attachments"] as const;
+const FILE_ROOTS = ["attachments"] as const;
 
 /**
  * Files in the app data directory (desktop/mobile) via tauri-plugin-fs.

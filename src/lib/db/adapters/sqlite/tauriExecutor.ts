@@ -2,7 +2,7 @@ import type { SqlStatement } from "../../sql/sqlBuilder";
 import type { SqlExecutor } from "./SqlExecutor";
 
 /** File name of the local SQLite database inside the app data directory. */
-export const DB_FILE = "heimkasse.db";
+const DB_FILE = "heimkasse.db";
 
 /**
  * Opens `heimkasse.db` in the app data directory via tauri-plugin-sql.

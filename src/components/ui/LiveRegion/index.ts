@@ -1,2 +1,2 @@
 export { LiveRegion } from "./LiveRegion";
-export { announce, useAnnouncer } from "./announcer";
+export { announce } from "./announcer";

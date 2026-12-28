@@ -15,7 +15,3 @@ export const LANGUAGE_NATIVE_NAME: Record<Language, string> = {
   fa: "فارسی",
   de: "Deutsch",
 };
-
-export function isLanguage(value: unknown): value is Language {
-  return typeof value === "string" && (LANGUAGES as readonly string[]).includes(value);
-}

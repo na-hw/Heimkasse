@@ -1,7 +1,7 @@
 import type { Language } from "./config";
 
-export type DigitStyle = "persian" | "latin";
-export type CalendarSystem = "gregorian" | "jalali";
+type DigitStyle = "persian" | "latin";
+type CalendarSystem = "gregorian" | "jalali";
 
 /** Everything formatters need to know about the user's locale preferences. */
 export interface LocaleContext {

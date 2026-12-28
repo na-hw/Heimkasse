@@ -4,7 +4,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { useChartTheme } from "@/components/ui";
 import { axisProps, isRtl, tooltipProps } from "./chartProps";
 
-export interface ValueBarDatum {
+interface ValueBarDatum {
   label: string;
   value: number;
 }

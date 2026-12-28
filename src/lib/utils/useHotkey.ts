@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /** True on Apple platforms, where "mod" means ⌘ instead of Ctrl. */
-export function isApplePlatform(): boolean {
+function isApplePlatform(): boolean {
   return typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.userAgent);
 }
 

@@ -5,7 +5,7 @@ import {
 } from "@/features/transactions/schemas";
 import { inRange, yearRange } from "@/lib/utils/period";
 
-export interface TaxCategoryTotal {
+interface TaxCategoryTotal {
   category: TaxCategory;
   /** Expenses minus refunds (income with the same tax category). */
   total: number;

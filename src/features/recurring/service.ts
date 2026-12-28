@@ -12,7 +12,7 @@ import {
 } from "./schedule";
 
 /** Transaction fields generated from a rule for one occurrence date. */
-export function transactionFromRule(rule: RecurringRule, date: string): TransactionCreate {
+function transactionFromRule(rule: RecurringRule, date: string): TransactionCreate {
   return {
     account_id: rule.account_id,
     category_id: rule.type === "transfer" ? null : rule.category_id,

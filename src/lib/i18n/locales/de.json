@@ -1,7 +1,6 @@
 {
   "app": {
     "name": "Heimkasse",
-    "tagline": "Dein Haushaltsbuch – privat und offline",
     "loading": "Heimkasse wird geladen …",
     "pageTitle": "{{page}} · Heimkasse"
   },
@@ -38,21 +37,13 @@
     "delete": "Löschen",
     "edit": "Bearbeiten",
     "close": "Schließen",
-    "confirm": "Bestätigen",
     "retry": "Erneut versuchen",
-    "loading": "Wird geladen …",
     "add": "Hinzufügen",
     "back": "Zurück",
     "undo": "Rückgängig",
-    "restore": "Wiederherstellen",
     "clear": "Leeren",
     "optional": "optional",
-    "required": "Pflichtfeld",
     "more": "Mehr",
-    "previous": "Zurück",
-    "next": "Weiter",
-    "yes": "Ja",
-    "no": "Nein",
     "noResults": "Keine Ergebnisse",
     "selectPlaceholder": "Auswählen …",
     "searchPlaceholder": "Suchen …",
@@ -64,13 +55,10 @@
     "archive": "Archivieren",
     "unarchive": "Wiederherstellen aus Archiv",
     "apply": "Anwenden",
-    "reset": "Zurücksetzen",
     "create": "Anlegen",
     "saveChanges": "Änderungen speichern",
     "duplicate": "Duplizieren",
     "none": "Keine",
-    "all": "Alle",
-    "filter": "Filter",
     "selectMode": "Auswählen",
     "done": "Fertig",
     "archivedBadge": "Archiviert",
@@ -194,25 +182,18 @@
   },
   "a11y": {
     "loading": "Inhalt wird geladen",
-    "required": "erforderlich",
     "trendUp": "gestiegen um {{value}}",
     "trendDown": "gesunken um {{value}}",
-    "trendFlat": "unverändert",
-    "progress": "{{label}}: {{value}}"
+    "trendFlat": "unverändert"
   },
   "dataTable": {
     "selectAll": "Alle Zeilen auswählen",
     "selectRow": "Zeile auswählen",
-    "sortAscending": "aufsteigend sortiert",
-    "sortDescending": "absteigend sortiert",
-    "sortBy": "Sortieren nach {{column}}",
     "selectedCount_one": "{{count}} Zeile ausgewählt",
     "selectedCount_other": "{{count}} Zeilen ausgewählt",
     "pageOf": "Seite {{page}} von {{pages}}",
     "previousPage": "Vorherige Seite",
-    "nextPage": "Nächste Seite",
-    "rowCount_one": "{{count}} Eintrag",
-    "rowCount_other": "{{count}} Einträge"
+    "nextPage": "Nächste Seite"
   },
   "chart": {
     "viewChart": "Diagramm",
@@ -222,7 +203,6 @@
   "datePicker": {
     "chooseDate": "Datum wählen",
     "chooseRange": "Zeitraum wählen",
-    "rangeSeparator": "bis",
     "clear": "Datum entfernen"
   },
   "combobox": {
@@ -242,8 +222,7 @@
   },
   "toast": {
     "region": "Benachrichtigungen ({{hotkey}})",
-    "dismiss": "Benachrichtigung schließen",
-    "label": "Benachrichtigung"
+    "dismiss": "Benachrichtigung schließen"
   },
   "accountTypes": {
     "bank": "Girokonto",
@@ -306,10 +285,6 @@
     "deleted": "Kategorie in den Papierkorb verschoben",
     "archived": "Kategorie archiviert",
     "unarchived": "Kategorie wiederhergestellt",
-    "deleteConfirm": {
-      "title": "Kategorie löschen?",
-      "text": "„{{name}}“ und ihre Unterkategorien werden in den Papierkorb verschoben."
-    },
     "archiveInstead": {
       "title": "Kategorie wird verwendet",
       "text": "„{{name}}“ (inkl. Unterkategorien) wird von {{count}} Buchungen, Regeln oder Budgets verwendet und kann nicht gelöscht werden. Sie wird stattdessen archiviert: Sie verschwindet aus Auswahllisten, bestehende Zuordnungen bleiben erhalten.",
@@ -322,7 +297,6 @@
     "description": "Interaktive Übersicht aller UI-Bausteine (nur in der Entwicklung sichtbar).",
     "sections": {
       "buttons": "Buttons",
-      "forms": "Formulare",
       "overlays": "Dialoge & Overlays",
       "feedback": "Feedback",
       "data": "Daten",
@@ -466,7 +440,6 @@
     "new": "Neues Konto",
     "edit": "Konto bearbeiten",
     "totalBalance": "Gesamtsaldo",
-    "balance": "Saldo",
     "archivedSection": "Archivierte Konten",
     "empty": {
       "title": "Noch keine Konten",
@@ -484,10 +457,6 @@
     "deleted": "Konto in den Papierkorb verschoben",
     "archived": "Konto archiviert",
     "unarchived": "Konto wiederhergestellt",
-    "deleteConfirm": {
-      "title": "Konto löschen?",
-      "text": "„{{name}}“ wird in den Papierkorb verschoben."
-    },
     "archiveInstead": {
       "title": "Konto wird verwendet",
       "text": "„{{name}}“ wird von {{count}} Buchungen oder Regeln verwendet und kann nicht gelöscht werden. Es wird stattdessen archiviert: Es verschwindet aus Auswahllisten, alle Buchungen bleiben erhalten.",
@@ -560,7 +529,6 @@
     "deleted_other": "{{count}} Buchungen gelöscht",
     "restored": "Wiederhergestellt",
     "transferTo": "→ {{account}}",
-    "transferFrom": "← {{account}}",
     "search": "Buchungen durchsuchen",
     "listLabel": "Buchungen nach Tag",
     "rowSeparator": ", ",
@@ -661,10 +629,6 @@
     "created": "Regel angelegt",
     "saved": "Regel gespeichert – gilt für künftige Termine",
     "deleted": "Regel in den Papierkorb verschoben",
-    "deleteConfirm": {
-      "title": "Regel löschen?",
-      "text": "Künftige Termine werden nicht mehr gebucht. Bereits erstellte Buchungen bleiben erhalten."
-    },
     "upcoming": {
       "title": "Anstehend",
       "description": "Termine der nächsten 30 Tage.",
@@ -710,8 +674,7 @@
       "confirm": "Endgültig löschen"
     },
     "restored": "Wiederhergestellt",
-    "purged": "Endgültig gelöscht",
-    "accountInUse": "Dieses Konto wird noch von Buchungen verwendet. Lösche zuerst diese Buchungen endgültig."
+    "purged": "Endgültig gelöscht"
   },
   "budgets": {
     "title": "Budgets",
@@ -867,7 +830,6 @@
     "summary": {
       "monthly": "Kosten pro Monat",
       "yearly": "Kosten pro Jahr",
-      "count": "Laufende Verträge",
       "nextDeadline": "Nächste Kündigungsfrist",
       "none": "Keine"
     },
@@ -892,8 +854,6 @@
       "account": "Konto",
       "firstPayment": "Erste Zahlung"
     },
-    "months_one": "{{count}} Monat",
-    "months_other": "{{count}} Monate",
     "units": {
       "days": "Tage",
       "weeks": "Wochen",
@@ -904,12 +864,6 @@
       "monthly": "Monatlich",
       "quarterly": "Vierteljährlich",
       "yearly": "Jährlich"
-    },
-    "perFrequency": {
-      "weekly": "{{amount}} / Woche",
-      "monthly": "{{amount}} / Monat",
-      "quarterly": "{{amount}} / Quartal",
-      "yearly": "{{amount}} / Jahr"
     },
     "deadline": {
       "fixed": "Kündigen bis {{date}}",
@@ -924,7 +878,6 @@
       "previewFixed": "Kündigen bis {{deadline}} zum {{termEnd}}"
     },
     "status": {
-      "active": "Aktiv",
       "cancelled": "Gekündigt zum {{date}}",
       "ended": "Beendet am {{date}}"
     },
@@ -1045,12 +998,9 @@
     "suggestion": "Empfohlene neue Vorauszahlung: {{amount}} / Monat",
     "booked": "In der Kategorie „Nebenkosten“ gebucht: {{amount}}",
     "columns": {
-      "year": "Jahr",
       "prepaid": "Vorausgezahlt",
-      "actual": "Tatsächlich",
-      "result": "Ergebnis"
+      "actual": "Tatsächlich"
     },
-    "chartTitle": "Vorauszahlung vs. tatsächliche Kosten",
     "duplicateYear": "Für dieses Jahr gibt es bereits eine Abrechnung.",
     "created": "Abrechnung gespeichert",
     "saved": "Abrechnung gespeichert",

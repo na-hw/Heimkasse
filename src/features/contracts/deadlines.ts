@@ -88,7 +88,7 @@ export function monthlyCents(amount: number, frequency: Contract["billing_freque
   return Math.round(amount * factor);
 }
 
-export const REMINDER_DAYS = [30, 14, 3] as const;
+const REMINDER_DAYS = [30, 14, 3] as const;
 export type ReminderStage = (typeof REMINDER_DAYS)[number];
 
 /** The most urgent reminder stage reached (3 < 14 < 30), or null if more than 30 days are left. */

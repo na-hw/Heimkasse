@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { baseEntitySchema, idSchema, requiredText } from "@/lib/validation/common";
 
-export const ATTACHMENT_ENTITY_TYPES = ["transaction", "contract"] as const;
+const ATTACHMENT_ENTITY_TYPES = ["transaction", "contract"] as const;
 export type AttachmentEntityType = (typeof ATTACHMENT_ENTITY_TYPES)[number];
 export const ATTACHMENT_MIME_TYPES = [
   "image/jpeg",
@@ -27,5 +27,3 @@ export const attachmentCreateSchema = z.object(fields);
 export const attachmentUpdateSchema = z.object({ file_name: fields.file_name }).partial();
 
 export type Attachment = z.infer<typeof attachmentSchema>;
-export type AttachmentCreate = z.input<typeof attachmentCreateSchema>;
-export type AttachmentUpdate = z.input<typeof attachmentUpdateSchema>;

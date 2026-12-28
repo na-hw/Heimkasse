@@ -13,8 +13,8 @@ import {
 } from "@/features/reports/aggregate";
 import type { DateRange } from "@/lib/utils/period";
 
-export const UPCOMING_DAYS = 14;
-export const TOP_CATEGORY_COUNT = 5;
+const UPCOMING_DAYS = 14;
+const TOP_CATEGORY_COUNT = 5;
 
 export interface DashboardData {
   /** Balance across active accounts. */

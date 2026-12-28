@@ -40,8 +40,6 @@ export function isPreviewableImage(mime: AttachmentMimeType): boolean {
   return mime === "image/jpeg" || mime === "image/png" || mime === "image/webp";
 }
 
-export type AttachmentRejection = "type" | "size";
-
 export interface NewAttachment {
   entityType: AttachmentEntityType;
   entityId: string;
@@ -92,7 +90,7 @@ async function removeFiles(repos: Repositories, attachments: readonly Attachment
 }
 
 /** Permanently deletes attachment rows and their files. */
-export async function purgeAttachments(
+async function purgeAttachments(
   repos: Repositories,
   attachments: readonly Attachment[],
 ): Promise<void> {
@@ -101,7 +99,7 @@ export async function purgeAttachments(
 }
 
 /** All attachments (incl. deleted ones) of the given parents. */
-export function attachmentsOf(
+function attachmentsOf(
   repos: Repositories,
   entityType: AttachmentEntityType,
   entityIds: readonly string[],

@@ -1,7 +1,6 @@
 {
   "app": {
     "name": "Heimkasse",
-    "tagline": "دفتر هزینه‌های خانه – خصوصی و آفلاین",
     "loading": "Heimkasse در حال بارگذاری است …",
     "pageTitle": "{{page}} · Heimkasse"
   },
@@ -38,21 +37,13 @@
     "delete": "حذف",
     "edit": "ویرایش",
     "close": "بستن",
-    "confirm": "تأیید",
     "retry": "تلاش دوباره",
-    "loading": "در حال بارگذاری …",
     "add": "افزودن",
     "back": "بازگشت",
     "undo": "برگرداندن",
-    "restore": "بازیابی",
     "clear": "پاک کردن",
     "optional": "اختیاری",
-    "required": "الزامی",
     "more": "بیشتر",
-    "previous": "قبلی",
-    "next": "بعدی",
-    "yes": "بله",
-    "no": "خیر",
     "noResults": "نتیجه‌ای یافت نشد",
     "selectPlaceholder": "انتخاب کنید …",
     "searchPlaceholder": "جستجو …",
@@ -64,13 +55,10 @@
     "archive": "بایگانی",
     "unarchive": "خارج کردن از بایگانی",
     "apply": "اعمال",
-    "reset": "بازنشانی",
     "create": "ایجاد",
     "saveChanges": "ذخیرهٔ تغییرات",
     "duplicate": "تکثیر",
     "none": "هیچ‌کدام",
-    "all": "همه",
-    "filter": "فیلتر",
     "selectMode": "انتخاب",
     "done": "تمام",
     "archivedBadge": "بایگانی‌شده",
@@ -194,25 +182,18 @@
   },
   "a11y": {
     "loading": "محتوا در حال بارگذاری است",
-    "required": "الزامی",
     "trendUp": "{{value}} افزایش",
     "trendDown": "{{value}} کاهش",
-    "trendFlat": "بدون تغییر",
-    "progress": "{{label}}: {{value}}"
+    "trendFlat": "بدون تغییر"
   },
   "dataTable": {
     "selectAll": "انتخاب همهٔ ردیف‌ها",
     "selectRow": "انتخاب ردیف",
-    "sortAscending": "مرتب‌شده صعودی",
-    "sortDescending": "مرتب‌شده نزولی",
-    "sortBy": "مرتب‌سازی بر اساس {{column}}",
     "selectedCount_one": "{{count}} ردیف انتخاب شد",
     "selectedCount_other": "{{count}} ردیف انتخاب شد",
     "pageOf": "صفحهٔ {{page}} از {{pages}}",
     "previousPage": "صفحهٔ قبل",
-    "nextPage": "صفحهٔ بعد",
-    "rowCount_one": "{{count}} مورد",
-    "rowCount_other": "{{count}} مورد"
+    "nextPage": "صفحهٔ بعد"
   },
   "chart": {
     "viewChart": "نمودار",
@@ -222,7 +203,6 @@
   "datePicker": {
     "chooseDate": "انتخاب تاریخ",
     "chooseRange": "انتخاب بازهٔ زمانی",
-    "rangeSeparator": "تا",
     "clear": "حذف تاریخ"
   },
   "combobox": {
@@ -242,8 +222,7 @@
   },
   "toast": {
     "region": "اعلان‌ها ({{hotkey}})",
-    "dismiss": "بستن اعلان",
-    "label": "اعلان"
+    "dismiss": "بستن اعلان"
   },
   "accountTypes": {
     "bank": "حساب بانکی",
@@ -306,10 +285,6 @@
     "deleted": "دسته به سطل زباله رفت",
     "archived": "دسته بایگانی شد",
     "unarchived": "دسته از بایگانی خارج شد",
-    "deleteConfirm": {
-      "title": "دسته حذف شود؟",
-      "text": "«{{name}}» و زیردسته‌هایش به سطل زباله منتقل می‌شوند."
-    },
     "archiveInstead": {
       "title": "این دسته در حال استفاده است",
       "text": "«{{name}}» (همراه زیردسته‌ها) در {{count}} تراکنش، قاعده یا بودجه استفاده شده و قابل حذف نیست. به‌جای آن بایگانی می‌شود: از فهرست‌های انتخاب حذف می‌شود ولی ارتباط‌های موجود حفظ می‌شوند.",
@@ -322,7 +297,6 @@
     "description": "نمای تعاملی همهٔ اجزای رابط کاربری (فقط در حالت توسعه).",
     "sections": {
       "buttons": "دکمه‌ها",
-      "forms": "فرم‌ها",
       "overlays": "دیالوگ‌ها و لایه‌ها",
       "feedback": "بازخورد",
       "data": "داده‌ها",
@@ -466,7 +440,6 @@
     "new": "حساب جدید",
     "edit": "ویرایش حساب",
     "totalBalance": "موجودی کل",
-    "balance": "موجودی",
     "archivedSection": "حساب‌های بایگانی‌شده",
     "empty": {
       "title": "هنوز حسابی ندارید",
@@ -484,10 +457,6 @@
     "deleted": "حساب به سطل زباله رفت",
     "archived": "حساب بایگانی شد",
     "unarchived": "حساب از بایگانی خارج شد",
-    "deleteConfirm": {
-      "title": "حساب حذف شود؟",
-      "text": "«{{name}}» به سطل زباله منتقل می‌شود."
-    },
     "archiveInstead": {
       "title": "این حساب در حال استفاده است",
       "text": "«{{name}}» در {{count}} تراکنش یا قاعده استفاده شده و قابل حذف نیست. به‌جای آن بایگانی می‌شود: از فهرست‌های انتخاب حذف می‌شود ولی همهٔ تراکنش‌ها باقی می‌مانند.",
@@ -560,7 +529,6 @@
     "deleted_other": "{{count}} تراکنش حذف شد",
     "restored": "بازیابی شد",
     "transferTo": "← {{account}}",
-    "transferFrom": "→ {{account}}",
     "search": "جستجو در تراکنش‌ها",
     "listLabel": "تراکنش‌ها به تفکیک روز",
     "rowSeparator": "، ",
@@ -661,10 +629,6 @@
     "created": "قاعده ایجاد شد",
     "saved": "قاعده ذخیره شد – برای سررسیدهای آینده اعمال می‌شود",
     "deleted": "قاعده به سطل زباله رفت",
-    "deleteConfirm": {
-      "title": "قاعده حذف شود؟",
-      "text": "سررسیدهای آینده دیگر ثبت نمی‌شوند. تراکنش‌های ثبت‌شده باقی می‌مانند."
-    },
     "upcoming": {
       "title": "پیش رو",
       "description": "سررسیدهای ۳۰ روز آینده.",
@@ -710,8 +674,7 @@
       "confirm": "حذف دائمی"
     },
     "restored": "بازیابی شد",
-    "purged": "برای همیشه حذف شد",
-    "accountInUse": "این حساب هنوز در تراکنش‌ها استفاده می‌شود. ابتدا آن تراکنش‌ها را برای همیشه حذف کنید."
+    "purged": "برای همیشه حذف شد"
   },
   "budgets": {
     "title": "بودجه‌ها",
@@ -867,7 +830,6 @@
     "summary": {
       "monthly": "هزینهٔ ماهانه",
       "yearly": "هزینهٔ سالانه",
-      "count": "قراردادهای جاری",
       "nextDeadline": "نزدیک‌ترین مهلت فسخ",
       "none": "هیچ"
     },
@@ -892,8 +854,6 @@
       "account": "حساب",
       "firstPayment": "اولین پرداخت"
     },
-    "months_one": "{{count}} ماه",
-    "months_other": "{{count}} ماه",
     "units": {
       "days": "روز",
       "weeks": "هفته",
@@ -904,12 +864,6 @@
       "monthly": "ماهانه",
       "quarterly": "سه‌ماهه",
       "yearly": "سالانه"
-    },
-    "perFrequency": {
-      "weekly": "{{amount}} / هفته",
-      "monthly": "{{amount}} / ماه",
-      "quarterly": "{{amount}} / فصل",
-      "yearly": "{{amount}} / سال"
     },
     "deadline": {
       "fixed": "فسخ تا {{date}}",
@@ -924,7 +878,6 @@
       "previewFixed": "فسخ تا {{deadline}} برای پایان در {{termEnd}}"
     },
     "status": {
-      "active": "فعال",
       "cancelled": "فسخ‌شده تا {{date}}",
       "ended": "پایان‌یافته در {{date}}"
     },
@@ -1045,12 +998,9 @@
     "suggestion": "پیش‌پرداخت پیشنهادی جدید: {{amount}} / ماه",
     "booked": "ثبت‌شده در دستهٔ «شارژ»: {{amount}}",
     "columns": {
-      "year": "سال",
       "prepaid": "پیش‌پرداخت",
-      "actual": "واقعی",
-      "result": "نتیجه"
+      "actual": "واقعی"
     },
-    "chartTitle": "پیش‌پرداخت در برابر هزینهٔ واقعی",
     "duplicateYear": "برای این سال قبلاً صورت‌حساب ثبت شده است.",
     "created": "صورت‌حساب ذخیره شد",
     "saved": "صورت‌حساب ذخیره شد",

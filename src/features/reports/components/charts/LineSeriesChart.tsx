@@ -14,7 +14,7 @@ import { useChartTheme } from "@/components/ui";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { axisProps, isRtl, tooltipProps } from "./chartProps";
 
-export interface LineSeries {
+interface LineSeries {
   key: string;
   name: string;
 }

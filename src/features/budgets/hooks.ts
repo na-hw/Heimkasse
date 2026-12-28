@@ -24,7 +24,7 @@ export function useCurrentBudgetPeriod(): DateRange {
   return useMemo(() => budgetPeriod(today, startDay), [today, startDay]);
 }
 
-export function useBudgets() {
+function useBudgets() {
   const repos = useRepositories();
   return useQuery({ queryKey: queryKeys.budgets, queryFn: () => repos.budgets.list() });
 }

@@ -8,10 +8,10 @@ export type StoredValue = string | number | null;
 export type StoredRow = Record<string, StoredValue>;
 
 /** Values as seen by repositories (decoded according to the column type). */
-export type DomainValue = string | number | boolean | null | unknown[] | Record<string, unknown>;
+type DomainValue = string | number | boolean | null | unknown[] | Record<string, unknown>;
 export type DomainRow = Record<string, unknown>;
 
-export type ColumnType = "text" | "integer" | "real" | "boolean" | "json";
+type ColumnType = "text" | "integer" | "real" | "boolean" | "json";
 
 export interface ColumnDef {
   type: ColumnType;
@@ -31,7 +31,7 @@ export interface TableDef {
   indexes?: IndexDef[];
 }
 
-export type ComparisonOp = "eq" | "neq" | "gt" | "gte" | "lt" | "lte";
+type ComparisonOp = "eq" | "neq" | "gt" | "gte" | "lt" | "lte";
 
 export type Condition =
   | { field: string; op: ComparisonOp; value: DomainValue }
@@ -60,7 +60,7 @@ export type WriteOp =
   /** Removes every row of a table (restore backup, delete all data). */
   | { type: "clear"; table: string };
 
-export type StorageKind = "sqlite" | "indexeddb";
+type StorageKind = "sqlite" | "indexeddb";
 
 export interface StorageAdapter {
   readonly kind: StorageKind;

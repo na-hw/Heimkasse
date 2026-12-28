@@ -11,7 +11,7 @@ export const isoDateSchema = z
   .string()
   .refine(isIsoDate, { message: validationMessage("validation.invalidDate") });
 
-export const isoTimestampSchema = z.iso.datetime();
+const isoTimestampSchema = z.iso.datetime();
 
 /** Integer cents (money is never stored as float). */
 export const centsSchema = z

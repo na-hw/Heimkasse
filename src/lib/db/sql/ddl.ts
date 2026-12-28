@@ -17,7 +17,7 @@ function sqlLiteral(def: ColumnDef): string {
   return `'${value.replaceAll("'", "''")}'`;
 }
 
-export function columnSql(name: string, def: ColumnDef): string {
+function columnSql(name: string, def: ColumnDef): string {
   const parts = [quoteIdent(name), SQL_TYPES[def.type]];
   if (def.primaryKey) parts.push("PRIMARY KEY");
   if (!def.nullable) parts.push("NOT NULL");
@@ -31,7 +31,7 @@ export function createTableSql(table: TableDef): string {
   return `CREATE TABLE IF NOT EXISTS ${quoteIdent(table.name)} (${cols.join(", ")})`;
 }
 
-export function indexName(table: string, index: IndexDef): string {
+function indexName(table: string, index: IndexDef): string {
   return `${index.unique ? "ux" : "ix"}_${table}_${index.columns.join("_")}`;
 }
 

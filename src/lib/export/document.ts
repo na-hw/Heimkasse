@@ -1,7 +1,7 @@
 import { toCsv } from "./csv";
 
 /** Format-neutral export document: rendered to CSV or PDF. */
-export interface ExportColumn {
+interface ExportColumn {
   header: string;
   align?: "start" | "end";
   /** Relative width in the PDF layout (default 1). */

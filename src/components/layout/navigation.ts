@@ -17,7 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type NavLabelKey =
+type NavLabelKey =
   | "nav.home"
   | "nav.transactions"
   | "nav.accounts"

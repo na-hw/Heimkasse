@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { Transaction, TransactionCreate } from "./schemas";
 
-export type EditorMode = "create" | "edit" | "duplicate";
+type EditorMode = "create" | "edit" | "duplicate";
 
 interface EditorState {
   open: boolean;

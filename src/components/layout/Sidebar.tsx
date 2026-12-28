@@ -46,34 +46,22 @@ export function Sidebar() {
         )}
       </button>
       <nav aria-label={t("nav.mainNavigation")} className={styles.sidebarNav}>
-        <ul role="list" className={styles.navList}>
-          {items
-            .filter((i) => !i.secondary)
-            .map((item) => (
-              <li key={item.id}>
-                <NavLink
-                  item={item}
-                  className={styles.navLink}
-                  activeClassName={styles.navLinkActive}
-                  iconOnly={collapsed}
-                />
-              </li>
-            ))}
-        </ul>
-        <ul role="list" className={styles.navList}>
-          {items
-            .filter((i) => i.secondary)
-            .map((item) => (
-              <li key={item.id}>
-                <NavLink
-                  item={item}
-                  className={styles.navLink}
-                  activeClassName={styles.navLinkActive}
-                  iconOnly={collapsed}
-                />
-              </li>
-            ))}
-        </ul>
+        {[false, true].map((secondary) => (
+          <ul key={String(secondary)} role="list" className={styles.navList}>
+            {items
+              .filter((item) => Boolean(item.secondary) === secondary)
+              .map((item) => (
+                <li key={item.id}>
+                  <NavLink
+                    item={item}
+                    className={styles.navLink}
+                    activeClassName={styles.navLinkActive}
+                    iconOnly={collapsed}
+                  />
+                </li>
+              ))}
+          </ul>
+        ))}
       </nav>
     </aside>
   );

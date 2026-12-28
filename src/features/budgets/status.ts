@@ -7,7 +7,7 @@ import type { Budget } from "./schemas";
 /** ok < warning (threshold reached) < exceeded (≥ 100 %). */
 export type BudgetLevel = "ok" | "warning" | "exceeded";
 
-export const LEVEL_RANK: Record<BudgetLevel, number> = { ok: 0, warning: 1, exceeded: 2 };
+const LEVEL_RANK: Record<BudgetLevel, number> = { ok: 0, warning: 1, exceeded: 2 };
 
 export interface BudgetStatus {
   budget: Budget;
@@ -26,7 +26,7 @@ export function budgetLevel(ratio: number, thresholdPercent: number): BudgetLeve
 }
 
 /** Expenses of a category incl. its subcategories within the period. */
-export function spentInCategory(
+function spentInCategory(
   txs: readonly TxLike[],
   categories: readonly Category[],
   categoryId: string,
@@ -77,7 +77,7 @@ export function summarizeBudgets(statuses: readonly BudgetStatus[]): BudgetSumma
 }
 
 /** Key identifying a budget within one period (for "alert once" bookkeeping). */
-export const alertKey = (budgetId: string, period: DateRange) => `${budgetId}:${period.start}`;
+const alertKey = (budgetId: string, period: DateRange) => `${budgetId}:${period.start}`;
 
 export interface BudgetAlert {
   status: BudgetStatus;
