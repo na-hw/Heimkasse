@@ -13,7 +13,8 @@ import { QueryError } from "@/features/shared/components/QueryError";
 import { signedCents } from "@/features/transactions/amount";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { useDocumentTitle } from "@/lib/utils/useDocumentTitle";
-import { TRASH_KINDS, type TrashData, type TrashKind, useTrash, useTrashMutations } from "../hooks";
+import { type TrashData, useTrash, useTrashMutations } from "../hooks";
+import { TRASH_KINDS, type TrashKind } from "../service";
 
 interface TrashEntry {
   id: string;

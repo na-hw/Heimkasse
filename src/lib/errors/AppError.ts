@@ -6,6 +6,7 @@ export type AppErrorCode =
   | "validation_failed"
   | "write_failed"
   | "in_use"
+  | "already_exists"
   | "backup_invalid"
   | "backup_too_new"
   | "permission_denied"
