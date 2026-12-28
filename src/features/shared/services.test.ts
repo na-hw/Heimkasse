@@ -70,6 +70,19 @@ describe.each(ADAPTER_FACTORIES)("entity services on $name", ({ create }) => {
     expect(await repos.accounts.get(cash)).toBeNull();
   });
 
+  it("refuses to purge an account that a transfer rule points to", async () => {
+    await repos.recurringRules.create({
+      account_id: giro,
+      transfer_account_id: cash,
+      type: "transfer",
+      amount_cents: 5,
+      frequency: "monthly",
+      start_date: "2026-11-01",
+      next_run_date: "2026-11-01",
+    });
+    await expect(purgeAccount(repos, cash)).rejects.toMatchObject({ code: "in_use" });
+  });
+
   it("reorders accounts", async () => {
     const accounts = await repos.accounts.list({ orderBy: [{ field: "sort_order" }] });
     await moveAccount(repos, accounts, cash, "up");
@@ -114,8 +127,14 @@ describe.each(ADAPTER_FACTORIES)("entity services on $name", ({ create }) => {
       billing_frequency: "weekly",
       start_date: "2026-01-01",
     });
+    const rule = await repos.importRules.create({
+      match_field: "any",
+      match_text: "Markt",
+      category_id: groceries.id,
+    });
     expect(await categoryUsage(repos, await repos.categories.list(), groceries.id)).toBe(3);
     await purgeCategory(repos, groceries.id);
+    expect((await repos.importRules.getOrThrow(rule.id)).category_id).toBeNull();
     expect((await repos.contracts.getOrThrow(contract.id)).category_id).toBeNull();
     expect((await repos.transactions.getOrThrow(tx.id)).category_id).toBeNull();
     expect(await repos.budgets.count({ deleted: "include" })).toBe(0);

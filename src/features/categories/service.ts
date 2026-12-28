@@ -58,15 +58,16 @@ export async function moveCategory(
 
 /**
  * Permanently deletes a category from the trash. References are cleared
- * atomically (transactions/rules/contracts become uncategorized, budgets are removed).
+ * atomically (transactions, rules and contracts become uncategorized, budgets are removed).
  */
 export async function purgeCategory(repos: Repositories, id: string): Promise<void> {
   const where = [{ field: "category_id", op: "eq" as const, value: id }];
-  const [transactions, rules, budgets, contracts, children] = await Promise.all([
+  const [transactions, rules, budgets, contracts, importRules, children] = await Promise.all([
     repos.transactions.list({ where, deleted: "include" }),
     repos.recurringRules.list({ where, deleted: "include" }),
     repos.budgets.list({ where, deleted: "include" }),
     repos.contracts.list({ where, deleted: "include" }),
+    repos.importRules.list({ where, deleted: "include" }),
     repos.categories.list({
       where: [{ field: "parent_id", op: "eq", value: id }],
       deleted: "include",
@@ -77,6 +78,7 @@ export async function purgeCategory(repos: Repositories, id: string): Promise<vo
     ...rules.map((r) => repos.recurringRules.prepareUpdate(r.id, { category_id: null })),
     ...repos.budgets.preparePurge(budgets.map((b) => b.id)),
     ...contracts.map((c) => repos.contracts.prepareUpdate(c.id, { category_id: null })),
+    ...importRules.map((r) => repos.importRules.prepareUpdate(r.id, { category_id: null })),
     ...children.map((c) => repos.categories.prepareUpdate(c.id, { parent_id: null })),
     ...repos.categories.preparePurge([id]),
   ]);
