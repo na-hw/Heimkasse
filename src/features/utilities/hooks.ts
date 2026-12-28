@@ -3,9 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/components/providers/RepositoriesContext";
-import { announce, toast } from "@/components/ui";
+import { toast } from "@/components/ui";
 import { queryKeys } from "@/features/queryKeys";
 import { useDataMutation } from "@/features/shared/useDataMutation";
+import { useRemoveById } from "@/features/shared/useEntityMutations";
 import type { UtilitySettlementCreate, UtilitySettlementUpdate } from "./schemas";
 
 /** Settlements, newest year first. */
@@ -29,22 +30,7 @@ export function useSettlementMutations() {
       repos.utilitySettlements.update(id, patch),
     onSuccess: () => toast.success(t("settlements.saved")),
   });
-  const restore = useDataMutation({
-    mutationFn: (repos, id: string) => repos.utilitySettlements.restore([id]),
-    onSuccess: () => announce(t("transactions.restored")),
-  });
-  const remove = useDataMutation({
-    mutationFn: (repos, id: string) => repos.utilitySettlements.softDelete([id]),
-    onSuccess: (_r, id) =>
-      toast.show({
-        title: t("settlements.deleted"),
-        tone: "success",
-        action: {
-          label: t("common.undo"),
-          altText: t("common.undo"),
-          onAction: () => restore.mutate(id),
-        },
-      }),
-  });
+  const remove = useRemoveById((r) => r.utilitySettlements, t("settlements.deleted"));
+
   return { create, update, remove };
 }

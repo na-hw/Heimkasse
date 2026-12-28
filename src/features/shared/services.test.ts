@@ -1,15 +1,12 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from "vitest";
-import { accountUsage, moveAccount, purgeAccount } from "@/features/accounts/service";
-import {
-  categoryUsage,
-  purgeCategory,
-  setCategoryArchived,
-  softDeleteCategory,
-} from "@/features/categories/service";
+import { accountUsage, purgeAccount } from "@/features/accounts/service";
+import { categoryUsage, purgeCategory, setCategoryArchived } from "@/features/categories/service";
+import { withDescendants } from "@/features/categories/tree";
 import { createRepositories, type Repositories } from "@/features/repositories";
 import { purgeGoals } from "@/features/goals/service";
 import { purgeMeters } from "@/features/meters/service";
+import { moveItem } from "@/features/shared/reorder";
 import { changeCategory } from "@/features/transactions/service";
 import { ADAPTER_FACTORIES } from "@/test/adapters";
 
@@ -85,7 +82,7 @@ describe.each(ADAPTER_FACTORIES)("entity services on $name", ({ create }) => {
 
   it("reorders accounts", async () => {
     const accounts = await repos.accounts.list({ orderBy: [{ field: "sort_order" }] });
-    await moveAccount(repos, accounts, cash, "up");
+    await moveItem(repos.storage, repos.accounts, accounts, cash, "up");
     const after = await repos.accounts.list({ orderBy: [{ field: "sort_order" }] });
     expect(after.map((a) => a.name)).toEqual(["Bar", "Giro"]);
   });
@@ -105,11 +102,11 @@ describe.each(ADAPTER_FACTORIES)("entity services on $name", ({ create }) => {
     if (!transport) throw new Error("seed missing");
     await setCategoryArchived(repos, all, transport.id, true);
     expect(
-      (await repos.categories.listActive()).some(
-        (c) => c.parent_id === transport.id || c.id === transport.id,
+      (await repos.categories.list()).some(
+        (c) => !c.archived && (c.parent_id === transport.id || c.id === transport.id),
       ),
     ).toBe(false);
-    await softDeleteCategory(repos, all, transport.id);
+    await repos.categories.softDelete(withDescendants(all, transport.id));
     expect(await repos.categories.count({ deleted: "only" })).toBe(3);
   });
 

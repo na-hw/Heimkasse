@@ -9,6 +9,7 @@ import { categoryDisplayName } from "@/features/categories/displayName";
 import type { Category } from "@/features/categories/schemas";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { cn } from "@/lib/utils/cn";
+import { signedCents } from "../amount";
 import type { Transaction } from "../schemas";
 import styles from "./TransactionList.module.css";
 
@@ -58,12 +59,6 @@ export const TransactionRow = memo(function TransactionRow({
   ]
     .filter(Boolean)
     .join(" · ");
-  const signed =
-    tx.type === "income"
-      ? tx.amount_cents
-      : tx.type === "expense"
-        ? -tx.amount_cents
-        : tx.amount_cents;
 
   return (
     <div className={cn(styles.row, selected && styles.selected)}>
@@ -106,7 +101,7 @@ export const TransactionRow = memo(function TransactionRow({
         </span>{" "}
         <span className={styles.amount}>
           <Amount
-            cents={signed}
+            cents={signedCents(tx)}
             variant={isTransfer ? "neutral" : "signed"}
             withIcon={!isTransfer}
             decorative

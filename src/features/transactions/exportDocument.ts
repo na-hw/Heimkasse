@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 import { csvAmount, csvDate } from "@/lib/export/csv";
 import type { ExportDocument, ExportTable } from "@/lib/export/document";
+import { signedCents } from "./amount";
 import type { Transaction } from "./schemas";
 
 interface Lookups {
@@ -9,10 +10,6 @@ interface Lookups {
   accountName: (id: string | null) => string;
   categoryName: (id: string | null) => string;
 }
-
-/** Signed amount: income +, expense −, transfers unsigned. */
-export const signedCents = (tx: Pick<Transaction, "type" | "amount_cents">) =>
-  tx.type === "expense" ? -tx.amount_cents : tx.amount_cents;
 
 /** Every field of the given transactions as a flat table (CSV). */
 export function transactionsCsvTable(

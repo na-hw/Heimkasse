@@ -79,7 +79,10 @@ describe.each(ADAPTER_FACTORIES)("repositories on $name", ({ create }) => {
         archived: i === 3,
       });
     }
-    const active = await repos.accounts.listActive();
+    const active = await repos.accounts.list({
+      where: [{ field: "archived", op: "eq", value: false }],
+      orderBy: [{ field: "sort_order" }, { field: "name" }],
+    });
     expect(active.map((a) => a.name)).toEqual(["Delta", "alpha", "Charlie"]);
 
     const page = await repos.accounts.list({
@@ -108,7 +111,9 @@ describe.each(ADAPTER_FACTORIES)("repositories on $name", ({ create }) => {
   });
 
   it("stores JSON and nullable fields round-trip", async () => {
-    const [category] = await repos.categories.listActive("expense");
+    const [category] = await repos.categories.list({
+      where: [{ field: "type", op: "eq", value: "expense" }],
+    });
     const account = await repos.accounts.create({ name: "Giro", type: "bank" });
     const tx = await repos.transactions.create({
       account_id: account.id,
@@ -123,7 +128,11 @@ describe.each(ADAPTER_FACTORIES)("repositories on $name", ({ create }) => {
     expect(loaded.tags).toEqual(["urlaub", "familie"]);
     expect(loaded.note).toBeNull();
     expect(loaded.amount_cents).toBe(4599);
-    expect(await repos.transactions.countUsing("account_id", account.id)).toBe(1);
+    expect(
+      await repos.transactions.count({
+        where: [{ field: "account_id", op: "eq", value: account.id }],
+      }),
+    ).toBe(1);
   });
 
   it("validates transfers need a different target account", async () => {

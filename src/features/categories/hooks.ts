@@ -4,12 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/components/providers/RepositoriesContext";
-import { announce, toast } from "@/components/ui";
+import { toast } from "@/components/ui";
 import { categoryDisplayName } from "./displayName";
 import { queryKeys } from "@/features/queryKeys";
 import { useDataMutation } from "@/features/shared/useDataMutation";
+import { useMoveItem, useRemoveWithUndo } from "@/features/shared/useEntityMutations";
 import type { Category, CategoryCreate, CategoryType, CategoryUpdate } from "./schemas";
-import { categoryUsage, moveCategory, setCategoryArchived, softDeleteCategory } from "./service";
+import { categoryUsage, setCategoryArchived } from "./service";
 import { withDescendants } from "./tree";
 
 /** All non-deleted categories (active and archived) in display order. */
@@ -71,41 +72,21 @@ export function useCategoryMutations() {
       toast.success(t(archived ? "categories.archived" : "categories.unarchived")),
   });
 
-  const restore = useDataMutation({
-    mutationFn: (repos, ids: string[]) => repos.categories.restore(ids),
-    onSuccess: () => announce(t("transactions.restored")),
-  });
-
-  const remove = useDataMutation({
-    mutationFn: (repos, { id, all }: { id: string; all: Category[] }) =>
-      softDeleteCategory(repos, all, id),
+  const remove = useRemoveWithUndo<{ id: string; all: Category[] }>({
+    repo: (r) => r.categories,
+    title: () => t("categories.deleted"),
+    idsOf: ({ id, all }) => withDescendants(all, id),
     optimistic: ({ id, all }, cache) => {
       const ids = new Set(withDescendants(all, id));
       return cache.updateLists<Category>(queryKeys.categories, (list) =>
         list.filter((c) => !ids.has(c.id)),
       );
     },
-    onSuccess: (_r, { id, all }) =>
-      toast.show({
-        title: t("categories.deleted"),
-        tone: "success",
-        action: {
-          label: t("common.undo"),
-          altText: t("common.undo"),
-          onAction: () => restore.mutate(withDescendants(all, id)),
-        },
-      }),
   });
 
-  const move = useDataMutation({
-    mutationFn: (
-      repos,
-      { siblings, id, direction }: { siblings: Category[]; id: string; direction: "up" | "down" },
-    ) => moveCategory(repos, siblings, id, direction),
-    onSuccess: () => announce(t("common.moved")),
-  });
+  const move = useMoveItem((r) => r.categories);
 
-  return { create, update, setArchived, remove, restore, move };
+  return { create, update, setArchived, remove, move };
 }
 
 /** Lookup for display name and appearance by category id (null/unknown = "uncategorized"). */

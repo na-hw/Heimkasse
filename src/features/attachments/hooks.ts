@@ -4,11 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/components/providers/RepositoriesContext";
-import { announce, toast } from "@/components/ui";
+import { toast } from "@/components/ui";
 import { queryKeys } from "@/features/queryKeys";
 import { useDataMutation } from "@/features/shared/useDataMutation";
+import { useRemoveWithUndo } from "@/features/shared/useEntityMutations";
 import { saveFile } from "@/lib/export/saveFile";
 import { useErrorMessage } from "@/lib/errors/useErrorMessage";
+import { toBase64 } from "@/lib/utils/base64";
 import type { Attachment, AttachmentEntityType } from "./schemas";
 import { type NewAttachment, addAttachment, checkAttachment } from "./service";
 
@@ -43,21 +45,13 @@ export function useAttachmentCounts(entityType: AttachmentEntityType) {
   }, [query.data, entityType]);
 }
 
-function toDataUrl(bytes: Uint8Array, mime: string): string {
-  let binary = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  }
-  return `data:${mime};base64,${btoa(binary)}`;
-}
-
 /** Image as data URL (allowed by the CSP, nothing to revoke). Only for previewable images. */
 export function useAttachmentImage(attachment: Attachment, enabled: boolean) {
   const repos = useRepositories();
   return useQuery({
     queryKey: [...queryKeys.attachments, "image", attachment.id],
     queryFn: async () =>
-      toDataUrl(await repos.files.read(attachment.file_path), attachment.mime_type),
+      `data:${attachment.mime_type};base64,${toBase64(await repos.files.read(attachment.file_path))}`,
     enabled,
     staleTime: Number.POSITIVE_INFINITY,
   });
@@ -76,23 +70,10 @@ export function useAttachmentMutations() {
     onSuccess: (count) => toast.success(t("attachments.added", { count })),
   });
 
-  const restore = useDataMutation({
-    mutationFn: (r, id: string) => r.attachments.restore([id]),
-    onSuccess: () => announce(t("transactions.restored")),
-  });
-
-  const remove = useDataMutation({
-    mutationFn: (r, attachment: Attachment) => r.attachments.softDelete([attachment.id]),
-    onSuccess: (_r, attachment) =>
-      toast.show({
-        title: t("attachments.deleted", { name: attachment.file_name }),
-        tone: "success",
-        action: {
-          label: t("common.undo"),
-          altText: t("common.undo"),
-          onAction: () => restore.mutate(attachment.id),
-        },
-      }),
+  const remove = useRemoveWithUndo<Attachment>({
+    repo: (r) => r.attachments,
+    title: (attachment) => t("attachments.deleted", { name: attachment.file_name }),
+    idsOf: (attachment) => [attachment.id],
   });
 
   /** Picks files, rejects invalid ones with a toast and stores the rest. */

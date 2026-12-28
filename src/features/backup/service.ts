@@ -7,6 +7,7 @@ import { BUILTIN_CATEGORIES, builtinCategoryOps } from "@/lib/db/seeds/categorie
 import type { WriteOp } from "@/lib/db/types";
 import { AppError } from "@/lib/errors/AppError";
 import { PREFERENCE_KEYS } from "@/lib/preferences/types";
+import { fromBase64, toBase64 } from "@/lib/utils/base64";
 import type { BaseEntity } from "@/lib/validation/common";
 import {
   BACKUP_APP_ID,
@@ -38,18 +39,6 @@ function repositoryFor(repos: Repositories, table: TableName): AnyRepository {
     settings: repos.settings,
   };
   return map[table] as AnyRepository;
-}
-
-function toBase64(bytes: Uint8Array): string {
-  let binary = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  }
-  return btoa(binary);
-}
-
-function fromBase64(data: string): Uint8Array {
-  return Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
 }
 
 /** All data incl. trash and attachment files; device-specific settings are left out. */

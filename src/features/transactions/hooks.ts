@@ -4,13 +4,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/components/providers/RepositoriesContext";
-import { announce, toast } from "@/components/ui";
+import { toast } from "@/components/ui";
 import { useAccounts } from "@/features/accounts/hooks";
 import { categoryDisplayName } from "@/features/categories/displayName";
 import { useAllCategories } from "@/features/categories/hooks";
 import { withDescendants } from "@/features/categories/tree";
 import { queryKeys } from "@/features/queryKeys";
 import { useDataMutation } from "@/features/shared/useDataMutation";
+import { useRemoveWithUndo } from "@/features/shared/useEntityMutations";
 import { useUiStore } from "@/lib/preferences/uiStore";
 import {
   type TransactionFilters,
@@ -21,6 +22,7 @@ import {
   sortTransactions,
   toStorageConditions,
 } from "./filters";
+import { allTransactionsQuery } from "./queries";
 import type { Transaction, TransactionCreate, TransactionUpdate } from "./schemas";
 import { changeCategory } from "./service";
 
@@ -66,27 +68,18 @@ export function useTransactionList(filters: TransactionFilters, sort: Transactio
 
 /** Every active transaction (for dashboards, budgets and reports – all data is local). */
 export function useAllTransactions() {
-  const repos = useRepositories();
-  return useQuery({
-    queryKey: queryKeys.allTransactions,
-    queryFn: () => repos.transactions.list(),
-  });
+  return useQuery(allTransactionsQuery(useRepositories()));
 }
+
+const suggestions = (all: Transaction[]) => ({
+  tags: collectTags(all),
+  payees: collectPayees(all).slice(0, 200),
+});
 
 /** Known tags and payees for suggestions. */
 export function useTransactionMeta() {
-  const repos = useRepositories();
-  return useQuery({
-    queryKey: queryKeys.transactionMeta,
-    queryFn: async () => {
-      const all = await repos.transactions.list();
-      return { tags: collectTags(all), payees: collectPayees(all).slice(0, 200) };
-    },
-  });
+  return useQuery({ ...allTransactionsQuery(useRepositories()), select: suggestions });
 }
-
-const removeIds = (ids: readonly string[]) => (list: Transaction[]) =>
-  list.filter((tx) => !ids.includes(tx.id));
 
 export function useTransactionMutations() {
   const { t } = useTranslation();
@@ -110,25 +103,14 @@ export function useTransactionMutations() {
     onSuccess: () => toast.success(t("transactions.saved")),
   });
 
-  const restore = useDataMutation({
-    mutationFn: (repos, ids: string[]) => repos.transactions.restore(ids),
-    onSuccess: () => announce(t("transactions.restored")),
-  });
-
-  const remove = useDataMutation({
-    mutationFn: (repos, ids: string[]) => repos.transactions.softDelete(ids),
+  const remove = useRemoveWithUndo<string[]>({
+    repo: (r) => r.transactions,
+    title: (ids) => t("transactions.deleted", { count: ids.length }),
+    idsOf: (ids) => ids,
     optimistic: (ids, cache) =>
-      cache.updateLists<Transaction>(queryKeys.transactions, removeIds(ids)),
-    onSuccess: (_r, ids) =>
-      toast.show({
-        title: t("transactions.deleted", { count: ids.length }),
-        tone: "success",
-        action: {
-          label: t("common.undo"),
-          altText: t("common.undo"),
-          onAction: () => restore.mutate(ids),
-        },
-      }),
+      cache.updateLists<Transaction>(queryKeys.transactions, (list) =>
+        list.filter((tx) => !ids.includes(tx.id)),
+      ),
   });
 
   const setCategory = useDataMutation({
@@ -142,5 +124,5 @@ export function useTransactionMutations() {
       toast.success(t("transactions.changeCategory.done", { count: ids.length })),
   });
 
-  return { create, update, remove, restore, setCategory };
+  return { create, update, remove, setCategory };
 }

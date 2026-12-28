@@ -1,16 +1,62 @@
-import { AccountsRepository } from "@/features/accounts/repository";
-import { AttachmentsRepository } from "@/features/attachments/repository";
-import { BudgetsRepository } from "@/features/budgets/repository";
-import { CategoriesRepository } from "@/features/categories/repository";
-import { ContractsRepository } from "@/features/contracts/repository";
-import { GoalContributionsRepository, SavingsGoalsRepository } from "@/features/goals/repository";
-import { ImportRulesRepository } from "@/features/import/repository";
-import { MeterReadingsRepository, MetersRepository } from "@/features/meters/repository";
-import { RecurringRulesRepository } from "@/features/recurring/repository";
+import {
+  accountCreateSchema,
+  accountSchema,
+  accountUpdateSchema,
+} from "@/features/accounts/schemas";
+import {
+  attachmentCreateSchema,
+  attachmentSchema,
+  attachmentUpdateSchema,
+} from "@/features/attachments/schemas";
+import { budgetCreateSchema, budgetSchema, budgetUpdateSchema } from "@/features/budgets/schemas";
+import {
+  categoryCreateSchema,
+  categorySchema,
+  categoryUpdateSchema,
+} from "@/features/categories/schemas";
+import {
+  contractCreateSchema,
+  contractSchema,
+  contractUpdateSchema,
+} from "@/features/contracts/schemas";
+import {
+  savingsGoalCreateSchema,
+  savingsGoalSchema,
+  savingsGoalUpdateSchema,
+  goalContributionCreateSchema,
+  goalContributionSchema,
+  goalContributionUpdateSchema,
+} from "@/features/goals/schemas";
+import {
+  importRuleCreateSchema,
+  importRuleSchema,
+  importRuleUpdateSchema,
+} from "@/features/import/schemas";
+import {
+  meterCreateSchema,
+  meterSchema,
+  meterUpdateSchema,
+  meterReadingCreateSchema,
+  meterReadingSchema,
+  meterReadingUpdateSchema,
+} from "@/features/meters/schemas";
+import {
+  recurringRuleCreateSchema,
+  recurringRuleSchema,
+  recurringRuleUpdateSchema,
+} from "@/features/recurring/schemas";
+import {
+  transactionCreateSchema,
+  transactionSchema,
+  transactionUpdateSchema,
+} from "@/features/transactions/schemas";
+import {
+  utilitySettlementCreateSchema,
+  utilitySettlementSchema,
+  utilitySettlementUpdateSchema,
+} from "@/features/utilities/schemas";
 import { SettingsRepository } from "@/features/settings/repository";
-import { TransactionsRepository } from "@/features/transactions/repository";
-import { UtilitySettlementsRepository } from "@/features/utilities/repository";
-import type { RepositoryDeps } from "@/lib/db/repository";
+import { createRepository, type RepositoryDeps } from "@/lib/db/repository";
 import { MemoryFileStore } from "@/lib/files/MemoryFileStore";
 import type { FileStore } from "@/lib/files/types";
 
@@ -22,19 +68,95 @@ export function createRepositories(deps: RepositoryDeps & { files?: FileStore })
   return {
     storage: deps.storage,
     files: deps.files ?? new MemoryFileStore(),
-    accounts: new AccountsRepository(deps),
-    categories: new CategoriesRepository(deps),
-    transactions: new TransactionsRepository(deps),
-    recurringRules: new RecurringRulesRepository(deps),
-    budgets: new BudgetsRepository(deps),
-    contracts: new ContractsRepository(deps),
-    meters: new MetersRepository(deps),
-    meterReadings: new MeterReadingsRepository(deps),
-    utilitySettlements: new UtilitySettlementsRepository(deps),
-    savingsGoals: new SavingsGoalsRepository(deps),
-    goalContributions: new GoalContributionsRepository(deps),
-    attachments: new AttachmentsRepository(deps),
-    importRules: new ImportRulesRepository(deps),
+    accounts: createRepository(
+      "accounts",
+      { entity: accountSchema, create: accountCreateSchema, update: accountUpdateSchema },
+      deps,
+    ),
+    categories: createRepository(
+      "categories",
+      { entity: categorySchema, create: categoryCreateSchema, update: categoryUpdateSchema },
+      deps,
+    ),
+    transactions: createRepository(
+      "transactions",
+      {
+        entity: transactionSchema,
+        create: transactionCreateSchema,
+        update: transactionUpdateSchema,
+      },
+      deps,
+    ),
+    recurringRules: createRepository(
+      "recurring_rules",
+      {
+        entity: recurringRuleSchema,
+        create: recurringRuleCreateSchema,
+        update: recurringRuleUpdateSchema,
+      },
+      deps,
+    ),
+    budgets: createRepository(
+      "budgets",
+      { entity: budgetSchema, create: budgetCreateSchema, update: budgetUpdateSchema },
+      deps,
+    ),
+    contracts: createRepository(
+      "contracts",
+      { entity: contractSchema, create: contractCreateSchema, update: contractUpdateSchema },
+      deps,
+    ),
+    meters: createRepository(
+      "meters",
+      { entity: meterSchema, create: meterCreateSchema, update: meterUpdateSchema },
+      deps,
+    ),
+    meterReadings: createRepository(
+      "meter_readings",
+      {
+        entity: meterReadingSchema,
+        create: meterReadingCreateSchema,
+        update: meterReadingUpdateSchema,
+      },
+      deps,
+    ),
+    utilitySettlements: createRepository(
+      "utility_settlements",
+      {
+        entity: utilitySettlementSchema,
+        create: utilitySettlementCreateSchema,
+        update: utilitySettlementUpdateSchema,
+      },
+      deps,
+    ),
+    savingsGoals: createRepository(
+      "savings_goals",
+      {
+        entity: savingsGoalSchema,
+        create: savingsGoalCreateSchema,
+        update: savingsGoalUpdateSchema,
+      },
+      deps,
+    ),
+    goalContributions: createRepository(
+      "goal_contributions",
+      {
+        entity: goalContributionSchema,
+        create: goalContributionCreateSchema,
+        update: goalContributionUpdateSchema,
+      },
+      deps,
+    ),
+    attachments: createRepository(
+      "attachments",
+      { entity: attachmentSchema, create: attachmentCreateSchema, update: attachmentUpdateSchema },
+      deps,
+    ),
+    importRules: createRepository(
+      "import_rules",
+      { entity: importRuleSchema, create: importRuleCreateSchema, update: importRuleUpdateSchema },
+      deps,
+    ),
     settings: new SettingsRepository(deps),
   };
 }

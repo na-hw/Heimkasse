@@ -128,7 +128,7 @@ export function AccountsScreen() {
           </div>
           <div className={styles.end}>
             <Amount
-              cents={balances.data?.get(account.id) ?? account.initial_balance_cents}
+              cents={balances?.get(account.id) ?? account.initial_balance_cents}
               variant="neutral"
             />
             <DropdownMenu
@@ -186,12 +186,12 @@ export function AccountsScreen() {
             className={styles.summary}
             label={t("accounts.totalBalance")}
             icon={<Wallet />}
-            loading={balances.isPending}
+            loading={!balances}
             value={
-              balances.data ? (
+              balances ? (
                 <Amount
                   cents={totalBalance(
-                    balances.data,
+                    balances,
                     data.active.map((a) => a.id),
                   )}
                   variant="neutral"

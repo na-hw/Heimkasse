@@ -1,6 +1,4 @@
 import type { Repositories } from "@/features/repositories";
-import { reorder } from "@/features/shared/reorder";
-import type { WriteOp } from "@/lib/db/types";
 import type { Category } from "./schemas";
 import { withDescendants } from "./tree";
 
@@ -21,15 +19,6 @@ export async function categoryUsage(
   return counts.reduce((a, b) => a + b, 0);
 }
 
-/** Moves a category (with its subcategories) to the trash. */
-export async function softDeleteCategory(
-  repos: Repositories,
-  categories: readonly Category[],
-  id: string,
-) {
-  await repos.categories.softDelete(withDescendants(categories, id));
-}
-
 /** Archives or unarchives a category together with its subcategories. */
 export async function setCategoryArchived(
   repos: Repositories,
@@ -41,19 +30,6 @@ export async function setCategoryArchived(
     repos.categories.prepareUpdate(cid, { archived }),
   );
   await repos.storage.write(ops);
-}
-
-export async function moveCategory(
-  repos: Repositories,
-  siblings: readonly Category[],
-  id: string,
-  direction: "up" | "down",
-) {
-  const ops: WriteOp[] = reorder(siblings, id, direction).map((c) =>
-    repos.categories.prepareUpdate(c.id, { sort_order: c.sort_order }),
-  );
-  await repos.storage.write(ops);
-  return ops.length > 0;
 }
 
 /**

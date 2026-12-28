@@ -3,11 +3,9 @@ import type { QueryClient } from "@tanstack/react-query";
 /** Central query keys. Data is local, so after any write all data queries are refreshed. */
 export const queryKeys = {
   accounts: ["accounts"] as const,
-  balances: ["accounts", "balances"] as const,
   categories: ["categories"] as const,
   transactions: ["transactions"] as const,
   transactionList: (storageFilters: unknown) => ["transactions", "list", storageFilters] as const,
-  transactionMeta: ["transactions", "meta"] as const,
   allTransactions: ["transactions", "all"] as const,
   budgets: ["budgets"] as const,
   contracts: ["contracts"] as const,

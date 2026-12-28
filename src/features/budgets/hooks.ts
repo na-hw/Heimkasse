@@ -4,11 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/components/providers/RepositoriesContext";
-import { announce, toast } from "@/components/ui";
+import { toast } from "@/components/ui";
 import { useAllCategories } from "@/features/categories/hooks";
 import { queryKeys } from "@/features/queryKeys";
 import { combineQueries } from "@/features/shared/combineQueries";
 import { useDataMutation } from "@/features/shared/useDataMutation";
+import { useRemoveById } from "@/features/shared/useEntityMutations";
 import { useAllTransactions } from "@/features/transactions/hooks";
 import { usePreferences } from "@/lib/preferences/store";
 import { todayIso } from "@/lib/utils/dates";
@@ -57,24 +58,7 @@ export function useBudgetMutations() {
     onSuccess: () => toast.success(t("budgets.saved")),
   });
 
-  const restore = useDataMutation({
-    mutationFn: (repos, id: string) => repos.budgets.restore([id]),
-    onSuccess: () => announce(t("transactions.restored")),
-  });
-
-  const remove = useDataMutation({
-    mutationFn: (repos, id: string) => repos.budgets.softDelete([id]),
-    onSuccess: (_r, id) =>
-      toast.show({
-        title: t("budgets.deleted"),
-        tone: "success",
-        action: {
-          label: t("common.undo"),
-          altText: t("common.undo"),
-          onAction: () => restore.mutate(id),
-        },
-      }),
-  });
+  const remove = useRemoveById((r) => r.budgets, t("budgets.deleted"));
 
   return { create, update, remove };
 }

@@ -6,16 +6,16 @@ import { useRepositories } from "@/components/providers/RepositoriesContext";
 import { announce, toast } from "@/components/ui";
 import { queryKeys } from "@/features/queryKeys";
 import { useDataMutation } from "@/features/shared/useDataMutation";
+import { useMoveItem, useRemoveById } from "@/features/shared/useEntityMutations";
 import type { BankPreset } from "./format";
 import { BUILTIN_PRESETS } from "./presets";
 import type { ImportCandidate } from "./review";
-import type { ImportRule, ImportRuleCreate, ImportRuleUpdate } from "./schemas";
+import type { ImportRuleCreate, ImportRuleUpdate } from "./schemas";
 import {
   deleteUserPreset,
   importCandidates,
   loadDuplicateContext,
   loadUserPresets,
-  moveImportRule,
   saveUserPreset,
 } from "./service";
 
@@ -76,29 +76,7 @@ export function useImportRuleMutations() {
       repos.importRules.update(id, patch),
     onSuccess: () => toast.success(t("import.rules.saved")),
   });
-  const move = useDataMutation({
-    mutationFn: (
-      repos,
-      { rules, id, direction }: { rules: ImportRule[]; id: string; direction: "up" | "down" },
-    ) => moveImportRule(repos, rules, id, direction),
-    onSuccess: (moved) => moved && announce(t("common.moved")),
-  });
-  const restore = useDataMutation({
-    mutationFn: (repos, id: string) => repos.importRules.restore([id]),
-    onSuccess: () => announce(t("transactions.restored")),
-  });
-  const remove = useDataMutation({
-    mutationFn: (repos, id: string) => repos.importRules.softDelete([id]),
-    onSuccess: (_r, id) =>
-      toast.show({
-        title: t("import.rules.deleted"),
-        tone: "success",
-        action: {
-          label: t("common.undo"),
-          altText: t("common.undo"),
-          onAction: () => restore.mutate(id),
-        },
-      }),
-  });
+  const move = useMoveItem((r) => r.importRules);
+  const remove = useRemoveById((r) => r.importRules, t("import.rules.deleted"));
   return { create, update, move, remove };
 }

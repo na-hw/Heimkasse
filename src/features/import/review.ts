@@ -1,4 +1,5 @@
 import type { Category } from "@/features/categories/schemas";
+import { signedCents } from "@/features/transactions/amount";
 import type { Transaction } from "@/features/transactions/schemas";
 import { importHashes, manualMatchKey } from "./duplicates";
 import type { ExtractedRow, RowError } from "./extract";
@@ -38,9 +39,6 @@ export function duplicateContext(transactions: readonly Transaction[]): Duplicat
   };
 }
 
-const signed = (t: Pick<Transaction, "type" | "amount_cents">) =>
-  t.type === "expense" ? -t.amount_cents : t.amount_cents;
-
 /**
  * Turns extracted rows into review candidates: rules assign categories
  * (only if the category type fits), exact re-imports are marked as
@@ -72,7 +70,7 @@ export function buildCandidates(input: {
 
   const manualCounts = new Map<string, number>();
   for (const t of context.manual) {
-    const key = manualMatchKey(t.date, signed(t));
+    const key = manualMatchKey(t.date, signedCents(t));
     manualCounts.set(key, (manualCounts.get(key) ?? 0) + 1);
   }
 

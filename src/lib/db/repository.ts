@@ -165,3 +165,20 @@ export class BaseRepository<
     await this.storage.write(this.preparePurge(ids));
   }
 }
+
+/** Repository for an entity without queries of its own; all types come from its schemas. */
+export function createRepository<
+  TEntity extends BaseEntity,
+  TCreate extends object,
+  TUpdate extends object,
+>(
+  table: TableName,
+  schemas: {
+    entity: z.ZodType<TEntity>;
+    create: z.ZodType<object, TCreate>;
+    update: z.ZodType<object, TUpdate>;
+  },
+  deps: RepositoryDeps,
+): BaseRepository<TEntity, TCreate, TUpdate> {
+  return new BaseRepository(table, schemas as RepositorySchemas<TEntity, TCreate, TUpdate>, deps);
+}

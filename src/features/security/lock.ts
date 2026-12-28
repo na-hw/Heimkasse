@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Repositories } from "@/features/repositories";
+import { fromBase64, toBase64 } from "@/lib/utils/base64";
 
 /**
  * App lock. A privacy screen, not encryption: the data itself stays readable
@@ -28,9 +29,6 @@ export const appLockSchema = z.object({
   autoLockMinutes: z.number().int().min(0).max(120),
 });
 export type AppLock = z.infer<typeof appLockSchema>;
-
-const toBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
-const fromBase64 = (data: string) => Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
 
 async function derive(password: string, salt: Uint8Array, iterations: number): Promise<Uint8Array> {
   const key = await crypto.subtle.importKey(

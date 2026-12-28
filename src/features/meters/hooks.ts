@@ -3,9 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/components/providers/RepositoriesContext";
-import { announce, toast } from "@/components/ui";
+import { toast } from "@/components/ui";
 import { queryKeys } from "@/features/queryKeys";
 import { useDataMutation } from "@/features/shared/useDataMutation";
+import { useRemoveById } from "@/features/shared/useEntityMutations";
 import type {
   MeterCreate,
   MeterReading,
@@ -38,13 +39,6 @@ export function useMeters() {
 
 export function useMeterMutations() {
   const { t } = useTranslation();
-  const undoToast = (title: string, onAction: () => void) =>
-    toast.show({
-      title,
-      tone: "success",
-      action: { label: t("common.undo"), altText: t("common.undo"), onAction },
-    });
-
   const create = useDataMutation({
     mutationFn: (repos, input: MeterCreate) => repos.meters.create(input),
     onSuccess: () => toast.success(t("meters.created")),
@@ -54,14 +48,7 @@ export function useMeterMutations() {
       repos.meters.update(id, patch),
     onSuccess: () => toast.success(t("meters.saved")),
   });
-  const restore = useDataMutation({
-    mutationFn: (repos, id: string) => repos.meters.restore([id]),
-    onSuccess: () => announce(t("transactions.restored")),
-  });
-  const remove = useDataMutation({
-    mutationFn: (repos, id: string) => repos.meters.softDelete([id]),
-    onSuccess: (_r, id) => undoToast(t("meters.deleted"), () => restore.mutate(id)),
-  });
+  const remove = useRemoveById((r) => r.meters, t("meters.deleted"));
 
   const createReading = useDataMutation({
     mutationFn: (repos, input: MeterReadingCreate) => repos.meterReadings.create(input),
@@ -72,14 +59,7 @@ export function useMeterMutations() {
       repos.meterReadings.update(id, patch),
     onSuccess: () => toast.success(t("meters.readings.created")),
   });
-  const restoreReading = useDataMutation({
-    mutationFn: (repos, id: string) => repos.meterReadings.restore([id]),
-    onSuccess: () => announce(t("transactions.restored")),
-  });
-  const removeReading = useDataMutation({
-    mutationFn: (repos, id: string) => repos.meterReadings.softDelete([id]),
-    onSuccess: (_r, id) => undoToast(t("meters.readings.deleted"), () => restoreReading.mutate(id)),
-  });
+  const removeReading = useRemoveById((r) => r.meterReadings, t("meters.readings.deleted"));
 
   return { create, update, remove, createReading, updateReading, removeReading };
 }

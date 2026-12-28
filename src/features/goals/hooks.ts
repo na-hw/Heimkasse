@@ -4,9 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/components/providers/RepositoriesContext";
-import { announce, toast } from "@/components/ui";
+import { toast } from "@/components/ui";
 import { queryKeys } from "@/features/queryKeys";
 import { useDataMutation } from "@/features/shared/useDataMutation";
+import { useRemoveById } from "@/features/shared/useEntityMutations";
 import { todayIso } from "@/lib/utils/dates";
 import { type GoalProgress, goalProgress } from "./projection";
 import type {
@@ -55,13 +56,6 @@ export function useGoals() {
 
 export function useGoalMutations() {
   const { t } = useTranslation();
-  const undoToast = (title: string, onAction: () => void) =>
-    toast.show({
-      title,
-      tone: "success",
-      action: { label: t("common.undo"), altText: t("common.undo"), onAction },
-    });
-
   const create = useDataMutation({
     mutationFn: (repos, input: SavingsGoalCreate) => repos.savingsGoals.create(input),
     onSuccess: () => toast.success(t("goals.created")),
@@ -77,28 +71,16 @@ export function useGoalMutations() {
     onSuccess: (_r, { archived }) =>
       toast.success(t(archived ? "goals.archived" : "goals.unarchived")),
   });
-  const restore = useDataMutation({
-    mutationFn: (repos, id: string) => repos.savingsGoals.restore([id]),
-    onSuccess: () => announce(t("transactions.restored")),
-  });
-  const remove = useDataMutation({
-    mutationFn: (repos, id: string) => repos.savingsGoals.softDelete([id]),
-    onSuccess: (_r, id) => undoToast(t("goals.deleted"), () => restore.mutate(id)),
-  });
+  const remove = useRemoveById((r) => r.savingsGoals, t("goals.deleted"));
 
   const addContribution = useDataMutation({
     mutationFn: (repos, input: GoalContributionCreate) => repos.goalContributions.create(input),
     onSuccess: () => toast.success(t("goals.contribution.created")),
   });
-  const restoreContribution = useDataMutation({
-    mutationFn: (repos, id: string) => repos.goalContributions.restore([id]),
-    onSuccess: () => announce(t("transactions.restored")),
-  });
-  const removeContribution = useDataMutation({
-    mutationFn: (repos, id: string) => repos.goalContributions.softDelete([id]),
-    onSuccess: (_r, id) =>
-      undoToast(t("goals.contribution.deleted"), () => restoreContribution.mutate(id)),
-  });
+  const removeContribution = useRemoveById(
+    (r) => r.goalContributions,
+    t("goals.contribution.deleted"),
+  );
 
   return { create, update, setArchived, remove, addContribution, removeContribution };
 }

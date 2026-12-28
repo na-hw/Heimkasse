@@ -1,6 +1,7 @@
 // @vitest-environment node
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
+import { moveItem } from "@/features/shared/reorder";
 import { createRepositories, type Repositories } from "@/features/repositories";
 import { ADAPTER_FACTORIES } from "@/test/adapters";
 import type { BankPreset } from "./format";
@@ -10,7 +11,6 @@ import {
   importCandidates,
   loadDuplicateContext,
   loadUserPresets,
-  moveImportRule,
   saveUserPreset,
 } from "./service";
 
@@ -103,9 +103,9 @@ describe.each(ADAPTER_FACTORIES)("import service on $name", ({ create }) => {
       match_text: "b",
       sort_order: 1,
     });
-    expect(await moveImportRule(repos, [a, b], b.id, "up")).toBe(true);
+    expect(await moveItem(repos.storage, repos.importRules, [a, b], b.id, "up")).toBe(true);
     const ordered = await repos.importRules.list({ orderBy: [{ field: "sort_order" }] });
     expect(ordered.map((r) => r.match_text)).toEqual(["b", "a"]);
-    expect(await moveImportRule(repos, ordered, b.id, "up")).toBe(false);
+    expect(await moveItem(repos.storage, repos.importRules, ordered, b.id, "up")).toBe(false);
   });
 });

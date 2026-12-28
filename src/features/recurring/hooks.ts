@@ -3,9 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/components/providers/RepositoriesContext";
-import { announce, toast } from "@/components/ui";
+import { toast } from "@/components/ui";
 import { queryKeys } from "@/features/queryKeys";
 import { useDataMutation } from "@/features/shared/useDataMutation";
+import { useRemoveById } from "@/features/shared/useEntityMutations";
 import { todayIso } from "@/lib/utils/dates";
 import type { RecurringRule, RecurringRuleCreate, RecurringRuleUpdate } from "./schemas";
 import {
@@ -66,24 +67,7 @@ export function useRecurringMutations() {
     onSuccess: () => toast.success(t("recurring.upcoming.booked")),
   });
 
-  const restore = useDataMutation({
-    mutationFn: (repos, id: string) => repos.recurringRules.restore([id]),
-    onSuccess: () => announce(t("transactions.restored")),
-  });
-
-  const remove = useDataMutation({
-    mutationFn: (repos, id: string) => repos.recurringRules.softDelete([id]),
-    onSuccess: (_r, id) =>
-      toast.show({
-        title: t("recurring.deleted"),
-        tone: "success",
-        action: {
-          label: t("common.undo"),
-          altText: t("common.undo"),
-          onAction: () => restore.mutate(id),
-        },
-      }),
-  });
+  const remove = useRemoveById((r) => r.recurringRules, t("recurring.deleted"));
 
   return { create, update, setPaused, skip, book, remove };
 }

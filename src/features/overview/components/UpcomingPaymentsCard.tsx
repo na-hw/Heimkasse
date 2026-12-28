@@ -8,18 +8,19 @@ import { useCategoryLookup } from "@/features/categories/hooks";
 import { ruleTitle } from "@/features/recurring/ruleTitle";
 import type { UpcomingItem } from "@/features/recurring/service";
 import list from "@/features/shared/components/EntityList.module.css";
+import { signedCents } from "@/features/transactions/amount";
 import { useFormat } from "@/lib/i18n/useFormat";
 import styles from "./OverviewScreen.module.css";
-
-const signed = ({ rule }: UpcomingItem) =>
-  rule.type === "income" ? rule.amount_cents : rule.type === "expense" ? -rule.amount_cents : 0;
 
 /** Recurring payments of the next 14 days. */
 export function UpcomingPaymentsCard({ items }: { items: readonly UpcomingItem[] }) {
   const { t } = useTranslation();
   const format = useFormat();
   const categories = useCategoryLookup();
-  const total = items.reduce((sum, item) => sum + signed(item), 0);
+  const total = items.reduce(
+    (sum, { rule }) => (rule.type === "transfer" ? sum : sum + signedCents(rule)),
+    0,
+  );
 
   return (
     <Card
@@ -37,8 +38,7 @@ export function UpcomingPaymentsCard({ items }: { items: readonly UpcomingItem[]
       ) : (
         <>
           <ul role="list" className={list.list}>
-            {items.map((item) => {
-              const { rule, date, due } = item;
+            {items.map(({ rule, date, due }) => {
               const category = categories.get(rule.category_id);
               return (
                 <li key={`${rule.id}-${date}`} className={list.row}>
@@ -59,7 +59,7 @@ export function UpcomingPaymentsCard({ items }: { items: readonly UpcomingItem[]
                   </div>
                   <div className={list.end}>
                     <Amount
-                      cents={rule.type === "transfer" ? rule.amount_cents : signed(item)}
+                      cents={signedCents(rule)}
                       variant={rule.type === "transfer" ? "neutral" : "signed"}
                     />
                   </div>

@@ -1,9 +1,6 @@
 import type { Repositories } from "@/features/repositories";
-import { reorder } from "@/features/shared/reorder";
 import { AppError } from "@/lib/errors/AppError";
 import type { DeletedFilter } from "@/lib/db/repository";
-import type { WriteOp } from "@/lib/db/types";
-import type { Account } from "./schemas";
 
 /** Transactions and recurring rules that reference the account as source or transfer target. */
 async function countReferences(repos: Repositories, id: string, deleted: DeletedFilter) {
@@ -20,21 +17,6 @@ async function countReferences(repos: Repositories, id: string, deleted: Deleted
 /** Active transactions and recurring rules that reference the account. */
 export function accountUsage(repos: Repositories, id: string): Promise<number> {
   return countReferences(repos, id, "exclude");
-}
-
-/** Persists a new order after moving one account up or down. */
-export async function moveAccount(
-  repos: Repositories,
-  siblings: readonly Account[],
-  id: string,
-  direction: "up" | "down",
-) {
-  const changes = reorder(siblings, id, direction);
-  const ops: WriteOp[] = changes.map((c) =>
-    repos.accounts.prepareUpdate(c.id, { sort_order: c.sort_order }),
-  );
-  await repos.storage.write(ops);
-  return changes.length > 0;
 }
 
 /** Permanently deletes an account from the trash; refused while anything (even trashed) references it. */

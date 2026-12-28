@@ -30,6 +30,7 @@ import { useAllCategories } from "@/features/categories/hooks";
 import type { Category } from "@/features/categories/schemas";
 import { ListSkeleton } from "@/features/shared/components/ListSkeleton";
 import styles from "@/features/shared/components/EntityList.module.css";
+import { signedCents } from "@/features/transactions/amount";
 import { useErrorMessage } from "@/lib/errors/useErrorMessage";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { todayIso } from "@/lib/utils/dates";
@@ -40,9 +41,6 @@ import { ruleStatus } from "../schedule";
 import type { RecurringRule } from "../schemas";
 import { upcomingOccurrences } from "../service";
 import { RecurringFormDialog } from "./RecurringFormDialog";
-
-const signedAmount = (rule: RecurringRule) =>
-  rule.type === "income" ? rule.amount_cents : -rule.amount_cents;
 
 /** Recurring rules plus the next 30 days of occurrences. */
 export function RecurringScreen() {
@@ -143,7 +141,7 @@ export function RecurringScreen() {
                     </div>
                     <div className={styles.end}>
                       <Amount
-                        cents={signedAmount(rule)}
+                        cents={signedCents(rule)}
                         variant={rule.type === "transfer" ? "neutral" : "signed"}
                       />
                       {due && date === rule.next_run_date && (
@@ -204,7 +202,7 @@ export function RecurringScreen() {
                     </div>
                     <div className={styles.end}>
                       <Amount
-                        cents={signedAmount(rule)}
+                        cents={signedCents(rule)}
                         variant={rule.type === "transfer" ? "neutral" : "signed"}
                       />
                       <DropdownMenu

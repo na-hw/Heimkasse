@@ -99,7 +99,7 @@ export function ImportRulesPanel() {
                           icon: <ArrowUp />,
                           disabled: index === 0,
                           onSelect: () =>
-                            mutations.move.mutate({ rules: data, id: rule.id, direction: "up" }),
+                            mutations.move.mutate({ siblings: data, id: rule.id, direction: "up" }),
                         },
                         {
                           id: "down",
@@ -107,7 +107,11 @@ export function ImportRulesPanel() {
                           icon: <ArrowDown />,
                           disabled: index === data.length - 1,
                           onSelect: () =>
-                            mutations.move.mutate({ rules: data, id: rule.id, direction: "down" }),
+                            mutations.move.mutate({
+                              siblings: data,
+                              id: rule.id,
+                              direction: "down",
+                            }),
                         },
                         { type: "separator", id: "sep" },
                         {

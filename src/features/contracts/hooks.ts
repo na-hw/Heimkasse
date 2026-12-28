@@ -4,10 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/components/providers/RepositoriesContext";
-import { announce, toast } from "@/components/ui";
+import { toast } from "@/components/ui";
 import { generateDueTransactions } from "@/features/recurring/service";
 import { queryKeys } from "@/features/queryKeys";
 import { useDataMutation } from "@/features/shared/useDataMutation";
+import { useRemoveById } from "@/features/shared/useEntityMutations";
 import { todayIso } from "@/lib/utils/dates";
 import { type DeadlineInfo, nextDeadline } from "./deadlines";
 import type { Contract, ContractCreate, ContractUpdate } from "./schemas";
@@ -87,24 +88,7 @@ export function useContractMutations() {
     onSuccess: () => toast.success(t("contracts.reactivated")),
   });
 
-  const restore = useDataMutation({
-    mutationFn: (repos, id: string) => repos.contracts.restore([id]),
-    onSuccess: () => announce(t("transactions.restored")),
-  });
-
-  const remove = useDataMutation({
-    mutationFn: (repos, id: string) => repos.contracts.softDelete([id]),
-    onSuccess: (_r, id) =>
-      toast.show({
-        title: t("contracts.deleted"),
-        tone: "success",
-        action: {
-          label: t("common.undo"),
-          altText: t("common.undo"),
-          onAction: () => restore.mutate(id),
-        },
-      }),
-  });
+  const remove = useRemoveById((r) => r.contracts, t("contracts.deleted"));
 
   return { create, update, cancel, reactivate, remove };
 }

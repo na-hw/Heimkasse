@@ -17,6 +17,7 @@ import { useAllCategories } from "@/features/categories/hooks";
 import { ruleTitle } from "@/features/recurring/ruleTitle";
 import { ListSkeleton } from "@/features/shared/components/ListSkeleton";
 import styles from "@/features/shared/components/EntityList.module.css";
+import { signedCents } from "@/features/transactions/amount";
 import { useErrorMessage } from "@/lib/errors/useErrorMessage";
 import { useFormat } from "@/lib/i18n/useFormat";
 import { useDocumentTitle } from "@/lib/utils/useDocumentTitle";
@@ -54,7 +55,7 @@ export function TrashScreen() {
         return data.transactions.map((tx) => ({
           id: tx.id,
           name: tx.payee || catName(tx.category_id) || t(`transactions.types.${tx.type}`),
-          detail: `${format.date(tx.date, "medium")} · ${format.money(tx.type === "income" ? tx.amount_cents : -tx.amount_cents)}`,
+          detail: `${format.date(tx.date, "medium")} · ${format.money(signedCents(tx))}`,
           deletedAt: tx.deleted_at ?? "",
         }));
       case "accounts":
@@ -79,7 +80,7 @@ export function TrashScreen() {
             r,
             allCategories.find((c) => c.id === r.category_id),
           ),
-          detail: format.money(r.type === "income" ? r.amount_cents : -r.amount_cents),
+          detail: format.money(signedCents(r)),
           deletedAt: r.deleted_at ?? "",
         }));
       case "budgets":
